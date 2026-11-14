@@ -139,3 +139,57 @@ export const deleteOldExpenses = async () => {
         console.error("❌ Грешка при триене на разходи:", err);
     }
 };
+
+
+
+
+// 1. Изтриване на конкретни файлове от Supabase Storage по техните URL адреси
+export const deleteApartmentFilesFromSupabase = async (imageUrls) => {
+    if (!imageUrls || !Array.isArray(imageUrls) || imageUrls.length === 0) {
+        return;
+    }
+
+    try {
+        // Извличаме името на файла от всеки URL адрес
+        // Пример URL: .../storage/v1/object/public/signatures/filename.jpg -> вземаме "filename.jpg"
+        const filePaths = imageUrls.map(url => {
+            if (typeof url !== 'string') return null;
+            const parts = url.split('/');
+            return parts[parts.length - 1]; // Взима последната част (името на файла)
+        }).filter(Boolean);
+
+        if (filePaths.length === 0) return;
+
+        const { error: deleteError } = await supabase
+            .storage
+            .from('signatures')
+            .remove(filePaths);
+
+        if (deleteError) {
+            console.error('Грешка при изтриване на файловете от Supabase:', deleteError.message);
+            throw deleteError;
+        }
+
+        console.log(`✅ Успешно изтрити ${filePaths.length} файла от Supabase Storage.`);
+    } catch (err) {
+        console.error('❌ Грешка в deleteApartmentFilesFromSupabase:', err);
+        throw err;
+    }
+};
+
+// 2. Изчистване на полето `year` (снимките) за конкретен апартамент във Firestore
+export const clearApartmentYearDataInFirestore = async (documentId) => {
+    try {
+        const apartmentRef = doc(db, "Apartments", documentId);
+
+        // Зануляваме масива с URL-ите във Firestore
+        await updateDoc(apartmentRef, {
+            year: []
+        });
+
+        console.log(`✅ Успешно изчистени URL-ите от Firestore за документ: ${documentId}`);
+    } catch (err) {
+        console.error('❌ Грешка при изчистване на Firestore за апартамента:', err);
+        throw err;
+    }
+};

@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useAuthGuard } from '@/Hooks/useAuthGuard';
 import styles from "./apartment.module.css";
 import { getAllApartments, editApartment } from "../../Functions/Apartmets";
+// 🚀 Импортираме новите функции от файла за триене
+import { deleteApartmentFilesFromSupabase, clearApartmentYearDataInFirestore } from "../../Functions/DeleteOldData";
 import Spinner from "@/Helpers/Spinner";
 import { useSuccessModal } from "@/Hooks/ModalHook";
 import { checkForRegister } from "@/Functions/FirebaseFunctions";
 import Editing from "@/Component/Apartments/Editing";
 import ApartmentData from "@/Component/Apartments/ApartmentData";
-
 
 const Apartments = () => {
     const { user, isReady } = useAuthGuard();
@@ -16,52 +17,46 @@ const Apartments = () => {
     const [ownerValue, setOwnerValue] = useState("");
     const [ownerPhone, setOwnerPhone] = useState("");
     const [peopleValue, setPeopleValue] = useState(0);
-    const [pets, setPets] = useState(false)
+    const [pets, setPets] = useState(false);
     const { confirmModal, successMessage, contextHolder } = useSuccessModal();
 
     const canEdit = user?.cashier || user?.housMenager;
 
+    // Зареждане на апартаментите и проверките за регистрация
+    const loadApartmentsData = async () => {
+        const apartments = await getAllApartments();
 
-    if (!isReady || !user) {
-        return <Spinner />;
-    }
+        if (apartments && apartments.length > 0) {
+            const apartmentsWithRegStatus = await Promise.all(
+                apartments.map(async (apt) => {
+                    const isRegistered = await checkForRegister(Number(apt.apartment));
+                    return {
+                        ...apt,
+                        isRegistered: isRegistered
+                    };
+                })
+            );
+            setDataApartments(apartmentsWithRegStatus);
+        } else {
+            setDataApartments([]);
+        }
+    };
 
-    // 🚀 ЕФЕКТ: Зареждане на апартаменти и проверка на регистрацията
     useEffect(() => {
         if (isReady && user) {
-            const load = async () => {
-                const apartments = await getAllApartments();
-
-                if (apartments && apartments.length > 0) {
-                    // Изпълняваме асинхронна проверка за всеки апартамент
-                    const apartmentsWithRegStatus = await Promise.all(
-                        apartments.map(async (apt) => {
-                            // ⭐️ Четем булеановата стойност
-                            const isRegistered = await checkForRegister(Number(apt.apartment));
-                            return {
-                                ...apt,
-                                isRegistered: isRegistered // Добавяме новия булеан проп
-                            };
-                        })
-                    );
-                    setDataApartments(apartmentsWithRegStatus);
-                } else {
-                    setDataApartments([]);
-                }
-            };
-            load();
+            loadApartmentsData();
         }
     }, [isReady, user]);
 
-    // Функции за редакция (непроменени)
+    // Функции за редакция
     const startEdit = (apt) => {
         if (!canEdit) return;
 
         setEditing(apt.id);
         setOwnerValue(apt.owner);
         setPeopleValue(apt.people);
-        setOwnerPhone(apt.phone ? apt.phone : ownerPhone),
-            setPets(apt.pets)
+        setOwnerPhone(apt.phone ? apt.phone : ownerPhone);
+        setPets(apt.pets);
     };
 
     const saveEdit = async () => {
@@ -70,21 +65,29 @@ const Apartments = () => {
         const ok = await confirmModal("Потвърдете промените");
         if (!ok) return cancelEdit();
 
+        const newPeopleCount = Number(peopleValue);
+        const currentApartment = dataApartments.find(a => a.id === editing);
+
+        // 🛑 АКО ХОРАТА СА 0: Изтриваме снимките от Supabase и чистим Firestore полето 'year' чрез импортираните функции
+        if (newPeopleCount === 0 && currentApartment?.year && currentApartment.year.length > 0) {
+            try {
+                await deleteApartmentFilesFromSupabase(currentApartment.year);
+                await clearApartmentYearDataInFirestore(editing);
+            } catch (error) {
+                console.error("Грешка при изчистване на снимките за неактивен апартамент:", error);
+            }
+        }
+
+        // Стандартен запис/редакция на данните
         await editApartment(editing, {
             owner: ownerValue,
-            people: Number(peopleValue),
+            people: newPeopleCount,
             phone: ownerPhone,
             pets: pets
         });
 
-
-        setDataApartments((prev) =>
-            prev.map((a) =>
-                a.id === editing
-                    ? { ...a, owner: ownerValue, people: Number(peopleValue), phone: ownerPhone }
-                    : a
-            )
-        );
+        // Презареждаме актуалните данни
+        await loadApartmentsData();
 
         successMessage("Успешно променени данни!");
         cancelEdit();
@@ -94,12 +97,10 @@ const Apartments = () => {
         setEditing(null);
         setOwnerValue("");
         setPeopleValue(0);
-        setOwnerPhone('')
+        setOwnerPhone('');
     };
 
-    // Guard Clause за зареждане на апартаментите
-    if (!dataApartments) return <Spinner />;
-
+    if (!isReady || !user || !dataApartments) return <Spinner />;
 
     return (
         <section className={styles.page}>
@@ -108,7 +109,6 @@ const Apartments = () => {
             <main className={styles.main_container}>
                 <div className={styles.cards_wrapper}>
                     {dataApartments.map((apt) => {
-                        // ⭐️ ВЕЧЕ ЧЕТЕМ БУЛЕАН СТОЙНОСТТА ДИРЕКТНО:
                         const isRegistered = apt.isRegistered;
 
                         return (
@@ -116,7 +116,6 @@ const Apartments = () => {
                                 key={apt.id}
                                 className={`${styles.card} ${apt.people === 0 ? styles.free : ""}`}
                             >
-
                                 <p className={styles.numberBox}>№ {apt.apartment}</p>
 
                                 <ApartmentData
@@ -133,7 +132,6 @@ const Apartments = () => {
                                     setPets={setPets}
                                 />
 
-                                {/* Buttons */}
                                 <Editing
                                     editing={editing}
                                     apt={apt}
@@ -142,9 +140,8 @@ const Apartments = () => {
                                     startEdit={startEdit}
                                     canEdit={canEdit}
                                 />
-
                             </div>
-                        )
+                        );
                     })}
                 </div>
             </main>
