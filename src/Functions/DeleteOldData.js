@@ -1,7 +1,8 @@
 import { supabase } from "../Config/SupaBase_Config";
-
 import { doc, getDocs, collection, updateDoc, deleteDoc } from "firebase/firestore"
 import { db } from "../Config/Firebase_Config"
+const winSound = new Audio('/deleteOldFile.mp3')
+const errorAudio = new Audio('/error.mp3')
 
 
 // 1. Изтриване на файлове от преди 2 години (Supabase Storage)
@@ -9,6 +10,7 @@ import { db } from "../Config/Firebase_Config"
 export const deleteOldFiles = async () => {
     const currentYear = new Date().getFullYear();
     const oldYear = currentYear - 2;
+   
 
     try {
         const { data: files, error } = await supabase
@@ -41,8 +43,10 @@ export const deleteOldFiles = async () => {
         }
 
         console.log(`✅ Изтрити ${oldFiles.length} файла от Supabase Storage за ${oldYear} г.`);
+        
     } catch (err) {
         console.error('❌ Неочаквана грешка при deleteOldFiles:', err);
+        errorAudio.play()
     }
 };
 
@@ -84,10 +88,11 @@ export const deleteOldUrlsFromFirestore = async () => {
 
         // 🛑 Изчакваме всички актуализации да приключат
         await Promise.all(updatePromises);
-
+        winSound.play();
         console.log(`✅ Финализирано премахването на ${totalRemoved} URL-а от Firestore за ${oldYear} г.`);
     } catch (err) {
         console.error("❌ Грешка при изтриване на стари URL-и:", err);
+        errorAudio.play()
     }
 };
 

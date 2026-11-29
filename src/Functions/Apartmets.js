@@ -1,6 +1,6 @@
 import { doc, setDoc, getDocs, getDoc, collection, updateDoc } from "firebase/firestore"
 import { db } from "../Config/Firebase_Config"
-
+const winSound = new Audio('/deleteOldFile.mp3')
 
 
 //взема конкретен апартамент подаден като аргумент
@@ -65,7 +65,7 @@ export const editApartment = async (apartmentId, updatedFields) => {
         await setDoc(apartmentRef, newData, { merge: true });
 
         console.log("✔ Успешно обновен апартамент:", apartmentId);
-
+        winSound.play();
     } catch (err) {
         console.error("❌ Грешка при обновяване:", err);
     }

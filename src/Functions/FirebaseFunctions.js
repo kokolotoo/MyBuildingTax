@@ -3,7 +3,8 @@ import { doc, getDoc, setDoc, addDoc, collection, getDocs } from "firebase/fires
 import { signInWithEmailAndPassword, onAuthStateChanged, createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { app, auth, googleProvider, db, realtimeDB } from "../Config/Firebase_Config";
 import { getAuth, deleteUser } from "firebase/auth";
-
+const winSound = new Audio('/deleteOldFile.mp3')
+const errorAudio = new Audio('/error.mp3')
 
 /**
  * Изтрива акаунта на текущо влезлия потребител от Authentication и 
@@ -31,11 +32,11 @@ export const deleteSelfAccount = async (apartmentNumber) => {
         console.log(`✅ Успешно изтрит акаунт с UID: ${user.uid}`);
         sessionStorage.removeItem('loginUser')
         localStorage.removeItem('loginUser')
-
+        winSound.play();
     } catch (error) {
        
         if (error.code === 'auth/requires-recent-login') {
-        
+            errorAudio.play()
             throw new Error("auth/requires-recent-login");
         }
 
@@ -76,7 +77,7 @@ export const signIn = async (email, password, checkBox) => {
         } else {
             sessionStorage.setItem('loginUser', JSON.stringify(newUser));
         }
-
+        winSound.play();
         return newUser;
 
     } catch (err) {
@@ -90,6 +91,7 @@ export const signIn = async (email, password, checkBox) => {
         };
         const result = messages[errorCode];
         if (result) alert(result);
+        errorAudio.play()
     }
 };
 
