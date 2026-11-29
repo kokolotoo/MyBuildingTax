@@ -14,7 +14,7 @@ const SignaturePad = ({
     dataSettings, setDataSettings,
     onSuccess
 }) => {
-
+    const winSound = new Audio('/deleteOldFile.mp3')
     const sigCanvas = useRef(null);
     const [isSigned, setIsSigned] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -63,7 +63,7 @@ const SignaturePad = ({
             if (onSuccess) onSuccess();
 
             onClose();
-
+            winSound.play();
         } catch (error) {
             console.error("Грешка при запазване на подписа:", error);
             alert("Възникна грешка при запазване. Моля, опитайте отново.");

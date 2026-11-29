@@ -242,6 +242,7 @@ export const addNewExpense = async (data) => {
         const expensesRef = collection(db, "Expenses"); // <-- колекция
         await addDoc(expensesRef, data); // <-- нов документ в колекцията
         console.log("Добавено успешно");
+        errorAudio.play()
     } catch (err) {
         console.error("Грешка:", err);
     }
