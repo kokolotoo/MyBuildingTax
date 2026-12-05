@@ -110,12 +110,29 @@
     margin-top: 2rem;
 }
 
-.backBtn {
+.monthActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin: 0.2em 2rem;
+}
+
+.backBtn {
+    margin: 0;
     background: transparent;
     border: none;
     color: #007bff;
     font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.printBtn {
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: 6px;
+    background: #176b48;
+    color: #fff;
     cursor: pointer;
     font-weight: 600;
 }
@@ -166,6 +183,14 @@ td {
 
 .taxAmount {
     white-space: nowrap;
+}
+
+.printOnly {
+    display: none;
+}
+
+.printExpenses {
+    display: none;
 }
 
 
@@ -225,7 +250,178 @@ td {
     font-size: 1.4rem;
 }
 
+@page {
+    size: A4 portrait;
+    margin: 8mm;
+}
+
+@media print {
+    :global(body) {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    :global(.header__nav) {
+        display: none !important;
+    }
+
+    .container {
+        max-width: none;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .choiceYear,
+    .title,
+    .monthGrid,
+    .monthActions,
+    .overlay {
+        display: none !important;
+    }
+
+    .printHidden {
+        display: none !important;
+    }
+
+    .printOnly {
+        display: table-cell !important;
+        width: 30%;
+    }
+
+    .printExpenses {
+        display: block;
+        margin-top: 8pt;
+        color: #000;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .expenseTopRow {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 8mm;
+    }
+
+    .expenseRow,
+    .otherExpensesTitle {
+        margin-top: 4pt;
+    }
+
+    .otherExpenses {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4pt 8mm;
+    }
+
+    .amountLine,
+    .signatureLine,
+    .otherExpenseLine {
+        display: inline-block;
+        height: 12px;
+        border-bottom: 1px dotted #333;
+        vertical-align: bottom;
+    }
+
+    .amountLine {
+        width: 20mm;
+    }
+
+    .signatureLine {
+        width: 35mm;
+    }
+
+    .otherExpenseLine {
+        width: 55mm;
+    }
+
+    .monthDetails {
+        margin: 0;
+    }
+
+    .selectedMonth {
+        margin: 0 0 8pt;
+        color: #000;
+        font-size: 14pt;
+        letter-spacing: 0;
+    }
+
+    .table {
+        table-layout: fixed;
+        width: 100%;
+        margin: 0;
+        overflow: visible;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .table th:nth-child(1),
+    .table td:nth-child(1) {
+        width: 7%;
+    }
+
+    .table th:nth-child(2),
+    .table td:nth-child(2) {
+        width: 41%;
+    }
+
+    .table th:nth-child(3),
+    .table td:nth-child(3) {
+        width: 14%;
+    }
+
+    .table th:nth-child(4),
+    .table td:nth-child(4) {
+        width: 8%;
+    }
+
+    .table th,
+    .table td {
+        border: 1px solid #444;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 2px 3px;
+        font-size: 12px;
+    }
+
+    .table tbody td:nth-child(2) {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+
+    .taxAmount,
+    .expenseAmount {
+        font-weight: 700;
+    }
+
+    .table tbody tr {
+        height: var(--print-row-height);
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .signatureMark {
+        font-weight: 800;
+        letter-spacing: 0.1em;
+    }
+
+    .paid,
+    .unpaid,
+    .gameDiscount {
+        color: #000 !important;
+    }
+}
+
 @media (max-width: 480px) {
+    .monthActions {
+        margin: 0.2em 0.5rem;
+    }
+
+    .printBtn {
+        padding: 0.5rem 0.65rem;
+    }
+
     .statusColumn {
         width: 2.5rem;
         padding: 0.15rem 0.05rem;
