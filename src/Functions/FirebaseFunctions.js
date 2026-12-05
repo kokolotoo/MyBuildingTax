@@ -157,6 +157,9 @@ export const sumbmit = async (formdata) => {
         return;
     }
     try {
+        const isApartmentRegister = await checkApartment(formdata.apartment);
+        if (isApartmentRegister) return;
+
         const resultId = await registerUser(formdata.mail, formdata.password);
 
         await new Promise(resolve => {
@@ -167,9 +170,6 @@ export const sumbmit = async (formdata) => {
                 }
             });
         });
-
-        const isApartmentRegister = await checkApartment(formdata.apartment);
-        if (isApartmentRegister) return;
 
         if (!resultId) return;
         await saveApartment(formdata.apartment, resultId);
@@ -306,7 +306,7 @@ export const checkForRegister = async (number) => {
 
 
 //взема номера на апартамент по ИД на логина
-const getApartmentByUserId = async (userId) => {
+export const getApartmentByUserId = async (userId) => {
     try {
         const numbersRef = ref(realtimeDB, "numbers");
         const snapshot = await get(numbersRef);

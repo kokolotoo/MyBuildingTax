@@ -1,6 +1,8 @@
 // DataContext.jsx
 import { createContext, useState, useEffect } from "react";
-import { getTaxData } from "../Functions/FirebaseFunctions";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../Config/Firebase_Config";
+import { getTaxData, getApartmentByUserId } from "../Functions/FirebaseFunctions";
 import Spinner from "../Helpers/Spinner";
 
 const DataContext = createContext({});
@@ -12,41 +14,52 @@ export const DataProvider = ({ children }) => {
     const [isReady, setIsReady] = useState(false);
 
     useEffect(() => {
-        const load = async () => {
-            let storedUser = null;
-            let settings = null;
-
-            try {
-                
-                const sessionUser = sessionStorage.getItem("loginUser");
-                const localUser = localStorage.getItem("loginUser");
-                storedUser = sessionUser || localUser;
-
-                if (storedUser) {
-                  
-                    const parsed = JSON.parse(storedUser);
-                    setUser(parsed);
-                    setLogin(true);
-                    settings = await getTaxData();
-                    if (settings) setDataSettings(settings);
-
-                } else {
-                  
-                    setDataSettings({});
-                }
-
-            } catch (err) {
-                console.error("Грешка при инициализация/Firebase Access Denied:", err);
-               
-                setDataSettings({});
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            if (!firebaseUser) {
+                sessionStorage.removeItem("loginUser");
+                localStorage.removeItem("loginUser");
                 setUser(null);
                 setLogin(false);
+                setDataSettings({});
+                setIsReady(true);
+                return;
+            }
+
+            try {
+                const [apartment, settings] = await Promise.all([
+                    getApartmentByUserId(firebaseUser.uid),
+                    getTaxData(),
+                ]);
+
+                if (!apartment || !settings) {
+                    setUser(null);
+                    setLogin(false);
+                    setDataSettings(settings || {});
+                    setIsReady(true);
+                    return;
+                }
+
+                const currentUser = {
+                    user: apartment,
+                    cashier: Number(apartment) === Number(settings.cashier.apartment),
+                    housMenager: Number(apartment) === Number(settings.houseMenager.apartment),
+                    uid: firebaseUser.uid,
+                };
+
+                setUser(currentUser);
+                setLogin(true);
+                setDataSettings(settings);
+            } catch (err) {
+                console.error("Грешка при инициализация на потребителя:", err);
+                setUser(null);
+                setLogin(false);
+                setDataSettings({});
             } finally {
                 setIsReady(true);
             }
-        };
+        });
 
-        load();
+        return () => unsubscribe();
     }, []);
 
  

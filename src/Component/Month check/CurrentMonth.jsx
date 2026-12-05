@@ -3,7 +3,7 @@ import styles from '@/Pages/Mont Tax/monthTax.module.css'
 
 const CurrentMonth = ({
     selectedMonth, signatureFor, setSelectedMonth,
-    apartments, monthTax, hasPayment, setSignatureFor
+    apartments, monthTax, hasPayment, setSignatureFor, user
 }) => {
 
 
@@ -50,7 +50,7 @@ const CurrentMonth = ({
                                         </td>
 
                                         <td>
-                                            {(apt.people > 0 && !paid) ? (
+                                            {user?.cashier && (apt.people > 0 && !paid) ? (
                                                 <button
                                                     className={styles.payBtn}
                                                     onClick={() =>

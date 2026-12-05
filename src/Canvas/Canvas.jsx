@@ -11,7 +11,7 @@ import Spinner from '../Helpers/Spinner'
 const SignaturePad = ({
     apartNumber, monthName, year,
     onClose, apartmentId, money,
-    dataSettings, setDataSettings,
+    dataSettings, setDataSettings, user,
     onSuccess
 }) => {
     const winSound = new Audio('/deleteOldFile.mp3')
@@ -29,6 +29,11 @@ const SignaturePad = ({
     };
 
     const save = async (isFree) => {
+        if (!user?.cashier) {
+            alert("Нямате права да регистрирате плащане.");
+            return;
+        }
+
         if (!isSigned) {
             alert("Моля, направете подпис преди да запазите.");
             return;

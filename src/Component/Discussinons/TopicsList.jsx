@@ -12,7 +12,7 @@ const TopicsList = ({ user }) => {
 
     const { contextHolder, confirmModal, successMessage } = useSuccessModal()
     const [topics, setTopics] = useState([]);
-    const [commentsVisible, setCommentsVisible] = useState(false)
+    const [activeCommentTopic, setActiveCommentTopic] = useState(null)
 
     useEffect(() => {
         const unsub = subscribeToTopics(setTopics);
@@ -61,7 +61,7 @@ const TopicsList = ({ user }) => {
 
                         <button
                             className={styles.commentButton}
-                            onClick={() => setCommentsVisible(prev => !prev)}
+                            onClick={() => setActiveCommentTopic(prev => prev === topic.id ? null : topic.id)}
                             title="Коментирай"
                         ><FaRegCommentDots /></button>
 
@@ -78,8 +78,8 @@ const TopicsList = ({ user }) => {
                     <CommentsSection
                         user={user}
                         topicId={topic.id}
-                        commentsVisible={commentsVisible}
-                        setCommentsVisible={setCommentsVisible}
+                        visible={activeCommentTopic === topic.id}
+                        setVisible={(visible) => setActiveCommentTopic(visible ? topic.id : null)}
                     />
 
                 </div>

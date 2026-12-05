@@ -8,6 +8,7 @@ import { FloatButton } from 'antd';
 // Navbar и Spinner трябва да се заредят веднага, без Suspense.
 import Navbar from './Component/Navbar/NavBar'
 import Spiner from './Helpers/Spinner'
+import ProtectedRoute from './Helpers/ProtectedRoute'
 
 // ⚡ LAZY ИМПОРТИ (За големите страници)
 const LoginPage = lazy(() => import('./Pages/Login/LoginPage'))
@@ -41,19 +42,19 @@ function App() {
           <Route path='/registration' element={<Registration />} />
           <Route path='/forgot-pass' element={<ForgotPassPage />} />
 
-          <Route path='/menagers' element={<Menagers />} />
+          <Route path='/menagers' element={<ProtectedRoute><Menagers /></ProtectedRoute>} />
 
-          <Route path='/apartments' element={<Apartments />} />
+          <Route path='/apartments' element={<ProtectedRoute><Apartments /></ProtectedRoute>} />
 
-          <Route path='/my-apartment' element={<MyApartment />} />
+          <Route path='/my-apartment' element={<ProtectedRoute><MyApartment /></ProtectedRoute>} />
 
-          <Route path='/month-tax' element={<MontTax />} />
+          <Route path='/month-tax' element={<ProtectedRoute><MontTax /></ProtectedRoute>} />
 
-          <Route path='/expenses' element={<Expenses />} />
+          <Route path='/expenses' element={<ProtectedRoute><Expenses /></ProtectedRoute>} />
 
-          <Route path='/discussions' element={<Discussions />} />
+          <Route path='/discussions' element={<ProtectedRoute><Discussions /></ProtectedRoute>} />
 
-          <Route path='/about' element={<About />} />
+          <Route path='/about' element={<ProtectedRoute><About /></ProtectedRoute>} />
 
         </Routes>
 

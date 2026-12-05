@@ -74,7 +74,7 @@ const MontTax = () => {
                 setSelectedMonth={setSelectedMonth}
                 hasPayment={hasPayment}
                 apartments={apartments}
-                user={user} // ⬅️ Вече гарантирано наличен
+                user={user}
             />
 
             <CurrentMonth
@@ -85,6 +85,7 @@ const MontTax = () => {
                 monthTax={monthTax}
                 hasPayment={hasPayment}
                 setSignatureFor={setSignatureFor}
+                user={user}
             />
 
             {signatureFor && (
@@ -98,6 +99,7 @@ const MontTax = () => {
                             monthName={signatureFor.month}
                             year={choisentYear}
                             apartmentId={signatureFor.id}
+                            user={user}
                             onClose={() => setSignatureFor(null)}
                             onSuccess={successPay}
                             money={signatureFor.money}

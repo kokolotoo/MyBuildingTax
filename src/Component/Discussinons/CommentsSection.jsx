@@ -5,7 +5,7 @@ import { Collapse } from 'antd'; // Само Collapse
 import { useAuthGuard } from "@/Hooks/useAuthGuard";
 import { commentCreator } from "@/Helpers/SetCreatorName";
 
-const CommentsSection = ({ topicId, user, commentsVisible, setCommentsVisible }) => {
+const CommentsSection = ({ topicId, user, visible, setVisible }) => {
     const [comments, setComments] = useState([]);
     const [text, setText] = useState("");
     const { dataSettings } = useAuthGuard()
@@ -21,7 +21,7 @@ const CommentsSection = ({ topicId, user, commentsVisible, setCommentsVisible })
 
         await addComment(topicId, text, commentCreator(dataSettings, user));
         setText("");
-        setCommentsVisible(false)
+        setVisible(false)
     };
 
 
@@ -52,7 +52,7 @@ const CommentsSection = ({ topicId, user, commentsVisible, setCommentsVisible })
     return (
         <div>
             <form onSubmit={submit}
-                className={commentsVisible ? styles.comments_formVisible : styles.invisible}
+                className={visible ? styles.comments_formVisible : styles.invisible}
             >
                 <input
                     value={text}

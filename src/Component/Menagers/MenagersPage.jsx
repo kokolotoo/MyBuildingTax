@@ -11,24 +11,20 @@ const MenagersPage = () => {
     const { user, dataSettings, isReady } = useAuthGuard()
     const [currentMenagers, setCurrentMenagers] = useState(null)
 
-    if (!isReady || !user || !dataSettings) return <Spinner />
-
-    if (!user.cashier && !user.housMenager) {
-        
-        return <p className={styles.accessDenied}>Нямате право на достъп до тази страница.</p>
-    }
-
-
-   
     useEffect(() => {
-        
-        if (dataSettings && !currentMenagers) {
+        if (isReady && user && dataSettings && (user.cashier || user.housMenager)) {
             setCurrentMenagers({
                 houseMenager: dataSettings.houseMenager,
                 cashier: dataSettings.cashier,
             })
         }
-    }, [dataSettings, currentMenagers]) 
+    }, [isReady, user, dataSettings])
+
+    if (!isReady || !user || !dataSettings) return <Spinner />
+
+    if (!user.cashier && !user.housMenager) {
+        return <p className={styles.accessDenied}>Нямате право на достъп до тази страница.</p>
+    }
 
 
     return (

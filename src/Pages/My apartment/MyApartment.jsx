@@ -25,7 +25,7 @@ const MyApartment = () => {
 
         const data = await getSingleApartment(user.user);
 
-        const totalTax = monthTax(data?.apartment, data?.people);
+        const totalTax = monthTax(data?.apartment, data?.people, data?.pets);
 
         setDataApartment(data);
         setTaxPerMonth(totalTax);
