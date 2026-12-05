@@ -4,6 +4,40 @@
     padding-top: 4em;
 }
 
+.gameReminder {
+    max-width: 760px;
+    margin: 1rem auto 0;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #5f4700;
+    background: #fff3cd;
+    border: 1px solid #f0c36d;
+    border-radius: 0.6rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.gameReminder p {
+    margin: 0.35rem 0 0;
+}
+
+.gameReminder button {
+    flex-shrink: 0;
+    padding: 0.55rem 0.85rem;
+    color: #fff;
+    background: #705400;
+    border: 0;
+    border-radius: 0.4rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.gameReminder button:hover {
+    background: #523d00;
+}
+
 .slider {
 
     background-color: aqua;
@@ -72,5 +106,13 @@
     from {
         transform: translateX(25%);
         background-color: rgb(49, 49, 11);
+    }
+}
+
+@media (max-width: 600px) {
+    .gameReminder {
+        margin: 1rem;
+        align-items: stretch;
+        flex-direction: column;
     }
 }
