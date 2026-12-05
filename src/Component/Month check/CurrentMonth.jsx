@@ -46,10 +46,10 @@ const CurrentMonth = ({
                                         <td>{apt.apartment}</td>
                                         <td>{apt.owner}</td>
                                         <td>
-                                            € {tax.toFixed(2)}
+                                            € {tax.toFixed(2).replace(".", " . ")}
                                             {discount > 0 && (
                                                 <small className={styles.gameDiscount}>
-                                                    −€{discount.toFixed(2)} игра
+                                                    −€{discount.toFixed(2).replace(".", " . ")} игра
                                                 </small>
                                             )}
                                         </td>
