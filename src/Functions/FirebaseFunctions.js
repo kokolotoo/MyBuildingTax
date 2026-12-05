@@ -1,6 +1,6 @@
 import { ref, get, set, remove } from "firebase/database";
 import { doc, getDoc, setDoc, addDoc, collection, getDocs } from "firebase/firestore";
-import { signInWithEmailAndPassword, onAuthStateChanged, createUserWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { app, auth, googleProvider, db, realtimeDB } from "../Config/Firebase_Config";
 import { getAuth, deleteUser } from "firebase/auth";
 const winSound = new Audio('/deleteOldFile.mp3')
@@ -109,7 +109,7 @@ const registerUser = async (email, password) => {
 
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        return userCredential.user.uid;
+        return userCredential.user;
 
     } catch (error) {
         if (error.code === "auth/email-already-in-use") {
@@ -156,25 +156,27 @@ export const sumbmit = async (formdata) => {
         alert("⚠️ Паролите не съвпадат!");
         return;
     }
+    let registeredUser = null;
+    let apartmentSaved = false;
+
     try {
+        registeredUser = await registerUser(formdata.mail, formdata.password);
+        if (!registeredUser) return;
+
         const isApartmentRegister = await checkApartment(formdata.apartment);
-        if (isApartmentRegister) return;
+        if (isApartmentRegister) {
+            await deleteUser(registeredUser);
+            return;
+        }
 
-        const resultId = await registerUser(formdata.mail, formdata.password);
+        const data = await getTaxData();
+        if (!data) {
+            throw new Error("Не успяхме да заредим настройките за регистрацията.");
+        }
 
-        await new Promise(resolve => {
-            const unsub = onAuthStateChanged(auth, user => {
-                if (user) {
-                    unsub();
-                    resolve();
-                }
-            });
-        });
+        await saveApartment(formdata.apartment, registeredUser.uid);
+        apartmentSaved = true;
 
-        if (!resultId) return;
-        await saveApartment(formdata.apartment, resultId);
-
-        const data = await getTaxData()
         const isCashier = data.cashier.apartment == formdata.apartment;
         const isHouseMenager = data.houseMenager.apartment == formdata.apartment;
 
@@ -182,11 +184,25 @@ export const sumbmit = async (formdata) => {
             user: formdata.apartment,
             cashier: isCashier,
             housMenager: isHouseMenager,
-            uid: resultId
+            uid: registeredUser.uid
         };
 
     } catch (error) {
-        console.log(error.message);
+        if (registeredUser && !apartmentSaved && auth.currentUser?.uid === registeredUser.uid) {
+            try {
+                await deleteUser(registeredUser);
+            } catch (cleanupError) {
+                console.error("Неуспешно почистване на новия Auth акаунт:", cleanupError);
+                alert("Акаунтът е създаден, но регистрацията на апартамента не завърши. Свържи се с касиера.");
+            }
+        }
+
+        console.error("Грешка при регистрация:", error);
+        if (error.code === "PERMISSION_DENIED" || error.code === "PERMISSION_DENIED: Permission denied") {
+            alert("Нямаш разрешение за регистрация. Провери правилата на Firebase Realtime Database.");
+        } else {
+            alert(error.message || "Възникна грешка при регистрация.");
+        }
 
     }
 
@@ -273,13 +289,8 @@ export const getAllExpenses = async () => {
 //запазва номер на регистриран апартамент
 const saveApartment = async (number, userID) => {
     const numberRef = ref(realtimeDB, `numbers/${number}`);
-    try {
-        await set(numberRef, { value: userID });
-        console.log('Успешна регистрация')
-    } catch (error) {
-        console.error("Грешка при запис:", error);
-        return false;
-    }
+    await set(numberRef, { value: userID });
+    console.log('Успешна регистрация');
 };
 
 
