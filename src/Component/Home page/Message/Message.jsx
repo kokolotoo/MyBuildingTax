@@ -21,7 +21,7 @@ const Message = ({houseMenager, cashier, cash}) => {
               </section>
           </fieldset>
 
-      <h4>Налични пари:  € <b></b>{cash}</h4>
+      <h4>Налични пари: € <b>{Number(cash).toFixed(2)}</b></h4>
     </div>
   )
 }
