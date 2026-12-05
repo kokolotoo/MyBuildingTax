@@ -1,11 +1,11 @@
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import DataContext from "../Context/DataContext";
 
 export const useCalculateMonthTax = () => {
 
     const { dataSettings } = useContext(DataContext);
 
-    const monthTax = (apartment, people, pets) => {
+    const monthTax = useCallback((apartment, people, pets) => {
         const lowTax = dataSettings?.lowTax ?? 3.5;
         const highTax = dataSettings?.hightTax ?? 7.5;
 
@@ -13,7 +13,7 @@ export const useCalculateMonthTax = () => {
         const result = (taxPerPerson * people) + (pets ? 5 : 0);
 
         return result;
-    };
+    }, [dataSettings]);
 
     return { monthTax };
 };

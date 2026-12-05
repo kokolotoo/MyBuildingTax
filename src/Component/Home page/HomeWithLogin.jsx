@@ -5,8 +5,8 @@ import DataContext from '@/Context/DataContext'
 import { useSuccessModal } from '@/Hooks/ModalHook';
 import Message from './Message/Message'
 import Spinner from '@/Helpers/Spinner'; // ⬅️ Добавяме Spinner
-import { getAllApartments } from '@/Functions/Apartmets';
-import { MONTHS_BG } from '@/Helpers/GenerateMonths';
+import { getSingleApartment } from '@/Functions/Apartmets';
+import { getCurrentMonthInfo, isApartmentPaidForMonth } from '@/Helpers/GenerateMonths';
 
 const HomeWithLogin = () => {
 
@@ -18,34 +18,28 @@ const HomeWithLogin = () => {
   useEffect(() => {
     if (!isReady || !user) return;
 
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonth = MONTHS_BG[currentDate.getMonth()];
-    const noticeKey = `payment-notice:${currentYear}:${currentMonth}:${user.uid}`;
+    const currentMonth = getCurrentMonthInfo();
+    const noticeKey = `payment-notice:${currentMonth.monthKey}:${user.uid}`;
 
     if (sessionStorage.getItem(noticeKey)) return;
     sessionStorage.setItem(noticeKey, 'shown');
 
     const checkPaymentStatus = async () => {
-      const apartments = await getAllApartments();
-      const ownApartment = apartments.find(
-        apartment => Number(apartment.apartment) === Number(user.user)
-      );
+      const ownApartment = await getSingleApartment(user.user);
 
       if (ownApartment) {
-        const ownPaymentExists =
-          Array.isArray(ownApartment.year) &&
-          ownApartment.year.some(url =>
-            typeof url === 'string' &&
-            url.includes(`${currentYear}_${currentMonth}_${ownApartment.apartment}`)
-          );
+        const ownPaymentExists = isApartmentPaidForMonth(
+          ownApartment,
+          currentMonth.year,
+          currentMonth.monthIndex
+        );
 
         if (ownApartment.people === 0) {
-          infoModal(`За месец ${currentMonth} ${currentYear} няма начислена такса.`);
+          infoModal(`За месец ${currentMonth.monthName} ${currentMonth.year} няма начислена такса.`);
         } else if (ownPaymentExists) {
-          infoModal(`Таксата за месец ${currentMonth} ${currentYear} е платена.`);
+          infoModal(`Таксата за месец ${currentMonth.monthName} ${currentMonth.year} е платена.`);
         } else {
-          infoModal(`Таксата за месец ${currentMonth} ${currentYear} НЕ е платена.`);
+          infoModal(`Таксата за месец ${currentMonth.monthName} ${currentMonth.year} НЕ е платена.`);
         }
       }
 
@@ -89,6 +83,7 @@ const HomeWithLogin = () => {
           </li>
           <li onClick={() => goTo('/expenses')} className={styles.slideLeft} >Разходи</li>
           <li onClick={() => goTo('/discussions')} className={styles.slideRight} >Дискусии</li>
+          <li onClick={() => goTo('/game')} className={styles.slideLeft}>Игра</li>
           <li onClick={() => goTo('/about')} className={styles.slideLeft} >Относно</li>
         </ul>
       </section>

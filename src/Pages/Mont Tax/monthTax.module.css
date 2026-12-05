@@ -191,6 +191,14 @@ td {
     color: #6c757d; /* Сиво за неактивни */
 }
 
+.gameDiscount {
+    display: block;
+    color: #138044;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 
 .sigContainer {
     background: white;

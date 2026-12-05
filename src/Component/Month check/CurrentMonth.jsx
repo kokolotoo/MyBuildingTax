@@ -1,9 +1,11 @@
 import React from 'react'
 import styles from '@/Pages/Mont Tax/monthTax.module.css'
+import { MONTHS_BG } from '@/Helpers/GenerateMonths'
+import { getGameDiscount } from '@/Functions/GameFunctions'
 
 const CurrentMonth = ({
     selectedMonth, signatureFor, setSelectedMonth,
-    apartments, monthTax, hasPayment, setSignatureFor, user
+    apartments, monthTax, hasPayment, setSignatureFor, user, selectedYear
 }) => {
 
 
@@ -35,12 +37,22 @@ const CurrentMonth = ({
                         <tbody>
                             {apartments.map(apt => {
                                 const paid = hasPayment(apt, selectedMonth);
-                                const tax = monthTax(apt.apartment, apt.people, apt.pets)
+                                const baseTax = monthTax(apt.apartment, apt.people, apt.pets);
+                                const monthIndex = MONTHS_BG.indexOf(selectedMonth);
+                                const discount = getGameDiscount(apt, selectedYear, monthIndex);
+                                const tax = Math.max(0, Number((baseTax - discount).toFixed(2)));
                                 return (
                                     <tr key={apt.id}>
                                         <td>{apt.apartment}</td>
                                         <td>{apt.owner}</td>
-                                        <td> € {tax}</td>
+                                        <td>
+                                            € {tax.toFixed(2)}
+                                            {discount > 0 && (
+                                                <small className={styles.gameDiscount}>
+                                                    −€{discount.toFixed(2)} игра
+                                                </small>
+                                            )}
+                                        </td>
                                         <td>
                                             {paid ? (
                                                 <span className={styles.paid}>✔ </span>
@@ -58,7 +70,7 @@ const CurrentMonth = ({
                                                             month: selectedMonth,
                                                             apartment: apt.apartment,
                                                             id: apt.id,
-                                                            money:Number(tax)
+                                                            money: tax
                                                         })
                                                     }
                                                 >

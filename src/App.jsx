@@ -22,6 +22,7 @@ const MontTax = lazy(() => import('./Pages/Mont Tax/MontTax'))
 const Expenses = lazy(() => import('./Pages/Expenses/Expenses'))
 const Discussions = lazy(() => import('./Pages/Discussions/DiscussionsPage'))
 const About = lazy(() => import('./Pages/About/About'))
+const Game = lazy(() => import('./Pages/Game/Game'))
 
 
 function App() {
@@ -53,6 +54,8 @@ function App() {
           <Route path='/expenses' element={<ProtectedRoute><Expenses /></ProtectedRoute>} />
 
           <Route path='/discussions' element={<ProtectedRoute><Discussions /></ProtectedRoute>} />
+
+          <Route path='/game' element={<ProtectedRoute><Game /></ProtectedRoute>} />
 
           <Route path='/about' element={<ProtectedRoute><About /></ProtectedRoute>} />
 

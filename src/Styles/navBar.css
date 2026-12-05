@@ -67,14 +67,20 @@
         flex-direction: column;
         position: absolute;
         height: auto;
-        width: 20%;
+        width: min(85vw, 300px);
         top: 50px;
         right: 0;
-        left: 0;
-        background-color: #060806ce;
+        left: auto;
+        background-color: #060806f5;
         padding: 10px 0;
-        border-bottom-right-radius: 15px;
+        border-bottom-left-radius: 15px;
         z-index: 10;
+    }
+
+    .header__item {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        text-align: left;
     }
 
     .header__menu-open {
@@ -97,7 +103,7 @@
 
     .header__menu {
         height: auto;
-        width: 35%;
+        width: min(85vw, 300px);
     }
 
 

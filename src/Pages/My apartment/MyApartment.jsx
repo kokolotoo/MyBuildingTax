@@ -6,12 +6,14 @@ import { getSingleApartment } from '@/Functions/Apartmets'
 import Spinner from '../../Helpers/Spinner'
 import { useCalculateMonthTax } from '@/Hooks/CalculateMothTax'
 import SelectYear from '@/Component/Month check/SelectYear'
+import { getGameDiscount } from '@/Functions/GameFunctions'
 
 const MyApartment = () => {
 
   const { user, isReady, dataSettings } = useAuthGuard();
   const [dataApartment, setDataApartment] = useState(null);
   const [taxPerMonth, setTaxPerMonth] = useState(null);
+  const [gameDiscount, setGameDiscount] = useState(0);
   const { monthTax } = useCalculateMonthTax();
   const currentYear = new Date().getFullYear();
   const [choiceYear, setChoiceYear] = useState(currentYear);
@@ -25,11 +27,14 @@ const MyApartment = () => {
 
         const data = await getSingleApartment(user.user);
 
-        const totalTax = monthTax(data?.apartment, data?.people, data?.pets);
+        const baseTax = monthTax(data?.apartment, data?.people, data?.pets);
+        const now = new Date();
+        const discount = getGameDiscount(data, now.getFullYear(), now.getMonth());
+        const totalTax = Math.max(0, Number((baseTax - discount).toFixed(2)));
 
         setDataApartment(data);
         setTaxPerMonth(totalTax);
-       
+        setGameDiscount(discount);
       }
 
       getData();
@@ -69,7 +74,10 @@ const MyApartment = () => {
           <p>Титуляр : <span>{dataApartment.owner}</span></p>
           <p>Телефон : <span>{dataApartment.phone ? dataApartment.phone : 'Няма  номер'}</span></p>
           <p>Таксувани жители: <span>{dataApartment.people}</span></p>
-          <p>Месечна такса: <span> € {taxPerMonth}</span></p>
+          <p>Такса за текущия месец: <span> € {taxPerMonth?.toFixed(2)}</span></p>
+          {gameDiscount > 0 && (
+            <p>Отстъпка от играта: <span>− € {gameDiscount.toFixed(2)}</span></p>
+          )}
           <p>Такса домашен любимец : <b>{dataApartment.pets ? "✔" : "❌"}</b> </p>
          
         </div>

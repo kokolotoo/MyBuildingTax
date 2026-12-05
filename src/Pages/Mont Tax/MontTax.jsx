@@ -86,6 +86,7 @@ const MontTax = () => {
                 hasPayment={hasPayment}
                 setSignatureFor={setSignatureFor}
                 user={user}
+                selectedYear={choisentYear}
             />
 
             {signatureFor && (
