@@ -29,7 +29,7 @@ const CurrentMonth = ({
                                 <th>№</th>
                                 <th>Титуляр</th>
                                 <th>Такса</th>
-                                <th>Статус</th>
+                                <th className={styles.statusColumn}>Статус</th>
                                 <th>Плати</th>
                             </tr>
                         </thead>
@@ -46,14 +46,16 @@ const CurrentMonth = ({
                                         <td>{apt.apartment}</td>
                                         <td>{apt.owner}</td>
                                         <td>
-                                            € {tax.toFixed(2).replace(".", " . ")}
+                                            <span className={styles.taxAmount}>
+                                                € {tax.toFixed(2).replace(".", " .")}
+                                            </span>
                                             {discount > 0 && (
                                                 <small className={styles.gameDiscount}>
                                                     −€{discount.toFixed(2).replace(".", " . ")} игра
                                                 </small>
                                             )}
                                         </td>
-                                        <td>
+                                        <td className={styles.statusColumn}>
                                             {paid ? (
                                                 <span className={styles.paid}>✔ </span>
                                             ) : (

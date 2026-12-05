@@ -158,6 +158,16 @@ td {
     /* ПРЕМАХНАТА E height: 12vh */
 }
 
+.statusColumn {
+    width: 3rem;
+    padding: 0.2rem 0.1rem;
+    font-size: 0.75rem;
+}
+
+.taxAmount {
+    white-space: nowrap;
+}
+
 
 /* Стилизиране на статуса */
 .paid {
@@ -213,4 +223,22 @@ td {
     color: #343a40;
     margin-bottom: 1.5rem;
     font-size: 1.4rem;
+}
+
+@media (max-width: 480px) {
+    .statusColumn {
+        width: 2.5rem;
+        padding: 0.15rem 0.05rem;
+        font-size: 0.65rem;
+    }
+
+    .table th,
+    .table td {
+        padding-left: 0.2rem;
+        padding-right: 0.2rem;
+    }
+
+    .payBtn {
+        padding: 0.3rem 0.4rem;
+    }
 }
