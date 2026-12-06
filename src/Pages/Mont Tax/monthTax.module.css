@@ -11,7 +11,7 @@
 .title {
     text-align: center;
     font-size: 2rem;
-    color: #343a40; /* Тъмен цвят за заглавието */
+    color: var(--color-ink);
     margin-bottom: 1.5rem;
     font-weight: 700;
 }
@@ -27,7 +27,7 @@
 }
 
 .choiceYear > button {
-    background-color: #007bff; /* Основен син цвят */
+    background-color: var(--color-forest);
     color: white;
     padding: 0.6rem 1.2rem;
     border: none;
@@ -40,14 +40,14 @@
 }
 
 .choiceYear > button:hover {
-    background-color: #0056b3;
+    background-color: var(--color-forest-dark);
     transform: translateY(-1px);
 }
 
 /* Добавете клас "active" към бутона, който е избран в момента */
 .choiceYear > button.active {
-    background-color: #dc3545; /* Различен цвят за активен бутон */
-    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+    background-color: var(--color-forest-dark);
+    box-shadow: 0 0 0 3px rgba(127, 165, 132, 0.22);
 }
 
 /*
@@ -62,34 +62,34 @@
 }
 
 .monthBox {
-    background: white;
+    background: var(--color-paper);
     border-radius: 12px;
     padding: 1rem;
     cursor: pointer;
     text-align: center;
-    color: #333;
+    color: var(--color-ink);
     /* По-мека, модерна сянка */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+    box-shadow: 0 4px 12px rgba(55, 45, 34, 0.06);
     transition: 0.2s ease;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--color-border);
 }
 
 .monthBox:hover {
     transform: translateY(-3px); /* Лек повдигащ ефект */
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15); 
-    background: #f8f9fa; /* Много лек фон */
+    box-shadow: 0 6px 15px rgba(55, 45, 34, 0.1);
+    background: #3e423c;
 }
 
 .monthBox h3 {
     margin-bottom: 0.5rem;
     font-size: 1.2rem;
-    color: #007bff; /* Акцентен цвят за месеца */
+    color: var(--color-forest-light);
     font-weight: 700;
     text-transform: capitalize;
 }
 
 .allPaid {
-    color: #28a745; /* Зелено за платено */
+    color: var(--color-forest-light);
     font-weight: 600;
     font-size: 0.95rem;
     margin-top: 1rem;
@@ -97,7 +97,7 @@
 
 .unpaidList {
     margin-top: 0.5rem;
-    color: #dc3545; /* Червено за неплатено */
+    color: var(--color-terracotta-light);
     font-weight: 600;
     font-size: 0.9rem;
     line-height: 1.4;
@@ -121,7 +121,7 @@
     margin: 0;
     background: transparent;
     border: none;
-    color: #007bff;
+    color: var(--color-forest-light);
     font-size: 1rem;
     cursor: pointer;
     font-weight: 600;
@@ -131,7 +131,7 @@
     padding: 0.55rem 0.9rem;
     border: 0;
     border-radius: 6px;
-    background: #176b48;
+    background: var(--color-forest);
     color: #fff;
     cursor: pointer;
     font-weight: 600;
@@ -139,7 +139,7 @@
 
 .selectedMonth {
     text-align: center;
-    color: #343a40;
+    color: var(--color-ink);
     font-family: Arial, sans-serif;
     letter-spacing: 1px;
     font-size: 1.8rem;
@@ -155,11 +155,11 @@
     margin: 1.5rem auto; 
     border-radius: 8px;
     overflow: hidden; 
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px rgba(55, 45, 34, 0.07);
 }
 
 th {
-    background-color: #343a40; /* Тъмен фон за заглавията */
+    background-color: var(--color-forest-dark);
     color: white; 
     padding: 0.8rem 0.5em; 
     font-family: sans-serif;
@@ -169,7 +169,7 @@ th {
 }
 
 td {
-    border: 1px solid #dee2e6; /* Много светла рамка */
+    border: 1px solid var(--color-border);
     padding: 0.75rem 0.5em; /* Четливо отстояние */
     text-align: center;
     /* ПРЕМАХНАТА E height: 12vh */
@@ -196,12 +196,12 @@ td {
 
 /* Стилизиране на статуса */
 .paid {
-    color: #28a745; /* Зелено */
+    color: var(--color-forest-light);
     font-weight: 900;
     font-size: 1.2rem;
 }
 .unpaid {
-    color: #dc3545; /* Червено */
+    color: var(--color-terracotta-light);
     font-weight: 900;
     font-size: 1.2rem;
 }
@@ -209,7 +209,7 @@ td {
 /* Бутон "Плати" */
 .payBtn {
     padding: 0.4rem 0.8rem;
-    background: #28a745; 
+    background: var(--color-forest);
     color: white;
     border: none;
     border-radius: 4px;
@@ -219,7 +219,7 @@ td {
 }
 
 .payBtn:hover {
-    background: #218838;
+    background: var(--color-forest-dark);
 }
 
 .noPayment {
@@ -228,7 +228,7 @@ td {
 
 .gameDiscount {
     display: block;
-    color: #138044;
+    color: var(--color-forest-light);
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -236,10 +236,10 @@ td {
 
 
 .sigContainer {
-    background: white;
+    background: var(--color-paper);
     padding: 0.1rem;
     border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 25px rgba(55, 45, 34, 0.12);
 
     text-align: center;
 }

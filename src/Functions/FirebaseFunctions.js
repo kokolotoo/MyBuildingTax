@@ -246,6 +246,7 @@ export const updateData = async (data) => {
         await setDoc(productRef, data);
     } catch (err) {
         console.error(err);
+        throw err;
     }
 };
 

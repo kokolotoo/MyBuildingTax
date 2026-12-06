@@ -8,7 +8,7 @@ import CorectionMenagers from './CorectionMenagers'
 
 const MenagersPage = () => {
 
-    const { user, dataSettings, isReady } = useAuthGuard()
+    const { user, dataSettings, setDataSettings, isReady } = useAuthGuard()
     const [currentMenagers, setCurrentMenagers] = useState(null)
 
     useEffect(() => {
@@ -33,7 +33,8 @@ const MenagersPage = () => {
             {currentMenagers ? (
                 <CorectionMenagers
                     menagers={currentMenagers}
-                    dataSettings={dataSettings} 
+                    dataSettings={dataSettings}
+                    setDataSettings={setDataSettings}
                 />
             ) : (
                 <Spinner />

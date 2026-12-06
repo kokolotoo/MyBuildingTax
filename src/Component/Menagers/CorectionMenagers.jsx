@@ -2,7 +2,7 @@ import CurrentTax from './Table/CurrentTax';
 import ChangeData from './ChangeData';
 import styles from '@/Styles/menagers.module.css'
 
-const CorectionMenagers = ({ menagers, dataSettings }) => {
+const CorectionMenagers = ({ menagers, dataSettings, setDataSettings }) => {
 
     return (
         <section className={styles.container}>
@@ -19,7 +19,10 @@ const CorectionMenagers = ({ menagers, dataSettings }) => {
                 person={'cashier'}
             />
             <div className={styles.data_card}> 
-                <CurrentTax dataSettings={dataSettings} />
+                <CurrentTax
+                    dataSettings={dataSettings}
+                    setDataSettings={setDataSettings}
+                />
                 <p className={styles.info_money}>Налични пари : € <b>{dataSettings.money.toFixed(2)}</b></p>
             </div>
             

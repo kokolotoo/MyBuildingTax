@@ -2,3 +2,36 @@
 
 
 
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #f1eee6;
+  background: #282b28;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-cream: #282b28;
+  --color-paper: #363a35;
+  --color-sand: #464940;
+  --color-ink: #f1eee6;
+  --color-muted: #c1bbaf;
+  --color-forest: #4f7658;
+  --color-forest-dark: #3b5e43;
+  --color-forest-light: #b5cfb2;
+  --color-terracotta: #8d5d4d;
+  --color-terracotta-light: #d0a08d;
+  --color-amber: #d1b982;
+  --color-border: #53564e;
+}
+
+body {
+  min-width: 320px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

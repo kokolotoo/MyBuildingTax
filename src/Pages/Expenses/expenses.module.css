@@ -1,25 +1,25 @@
 .expense_Page {
     min-height: 100vh;
-    background-image: url("../../assets/background.png");
+    background-image: linear-gradient(rgba(24, 26, 24, 0.76), rgba(24, 26, 24, 0.82)), url("../../assets/background.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    color: rgb(217, 245, 206);
+    color: #eee6d9;
     padding-top: 4.5em;
 }
 
 .container>h2 {
     text-align: center;
     margin-bottom: 1em;
-    color: rgb(152, 233, 206);
+    color: #e2d2b9;
 }
 
 .current {
     text-align: center;
     letter-spacing: 1px;
-    border: 1px solid gray;
+    border: 1px solid rgba(226, 210, 185, 0.55);
     padding: 1em;
-    box-shadow: inset 1px 0.3px 6px 0.4px wheat;
+    box-shadow: inset 1px 0.3px 6px 0.4px rgba(221, 189, 145, 0.35);
     border-radius: 0.4em;
     width: 90%;
     max-width: 400px;
@@ -30,7 +30,7 @@
 }
 .current>b {
     font-size: 1.2em;
-    color: rgb(247, 211, 247);
+    color: #d7bc91;
 }
 
 .expensForm {
@@ -40,15 +40,24 @@
     width: 90%;
     max-width: 400px;
     margin: 2em auto;
-    border: 1.5px solid blanchedalmond;
+    border: 1.5px solid rgba(214, 198, 173, 0.6);
     padding: 1em;
     border-radius: 0.4em;
-    box-shadow: inset 1px 1px 9px 1px rgb(124, 122, 122);
+    background: rgba(37, 40, 37, 0.82);
+    box-shadow: inset 1px 1px 9px 1px rgba(0, 0, 0, 0.24);
+}
+
+.expensForm input,
+.monthSelector select {
+    border: 1px solid var(--color-border);
+    border-radius: 0.3em;
+    background: #363a35;
+    color: var(--color-ink);
 }
 
 .expensForm>button {
     padding: 0.5em;
-    background-color: blue;
+    background-color: var(--color-forest);
     color: azure;
     letter-spacing: 1px;
     font-style: italic;
@@ -57,7 +66,7 @@
 .noExpensesTitle {
     text-align: center;
     margin-top: 5em;
-    color: rgb(245, 189, 189);
+    color: #d7b0a1;
     font-size: 1.3em;
     letter-spacing: 1px;
     font-style: italic;
@@ -68,19 +77,21 @@
 .expensesContainer {
     width: 90%;
     max-width: 400px;
-    border: 1.5px solid blanchedalmond;
+    border: 1.5px solid rgba(214, 198, 173, 0.6);
     padding: 1em;
     border-radius: 0.4em;
-    box-shadow: inset 1px 1px 9px 1px rgb(124, 122, 122);
+    box-shadow: inset 1px 1px 9px 1px rgba(124, 122, 122, 0.3);
     margin: auto;
     display: flex;
     flex-direction: column;
     gap: 1em;
-    color: rgb(39, 10, 10);
+    color: var(--color-ink);
+    background: rgba(37, 40, 37, 0.84);
 }
 
 .singleExpense {
-    background-color: rgba(255, 255, 255, 0.616);
+    background-color: #3b403a;
+    color: var(--color-ink);
     display: flex;
     flex-direction: column;
     padding: 0.2em;

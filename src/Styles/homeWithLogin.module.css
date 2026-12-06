@@ -1,7 +1,8 @@
 .container {
-    background: linear-gradient(135deg, #24100e, #272e0fc2);
+    background: linear-gradient(135deg, #282b28, #343832);
     min-height: 100vh;
     padding-top: 4em;
+    color: var(--color-ink);
 }
 
 .gameReminder {
@@ -12,11 +13,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    color: #5f4700;
-    background: #fff3cd;
-    border: 1px solid #f0c36d;
+    color: var(--color-ink);
+    background: #3b3d36;
+    border: 1px solid #625d4e;
     border-radius: 0.6rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 .gameReminder p {
@@ -27,7 +28,7 @@
     flex-shrink: 0;
     padding: 0.55rem 0.85rem;
     color: #fff;
-    background: #705400;
+    background: var(--color-forest-dark);
     border: 0;
     border-radius: 0.4rem;
     cursor: pointer;
@@ -35,7 +36,7 @@
 }
 
 .gameReminder button:hover {
-    background: #523d00;
+    background: #394a3d;
 }
 
 .slider {
@@ -72,12 +73,13 @@
 .list_section ul>li {
     letter-spacing: 0.2em;
     cursor: pointer;
-    border: 1px solid rgb(65, 66, 63);
+    border: 1px solid var(--color-border);
     padding: 1em;
     border-radius: 0.5em;
     text-align: center;
-    box-shadow: inset .4px .4px 3px 0.4px grey;
-    background-color: rgba(222, 184, 135, 0.181);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
     animation-duration: 0.7s;
     animation-fill-mode: both;
 }

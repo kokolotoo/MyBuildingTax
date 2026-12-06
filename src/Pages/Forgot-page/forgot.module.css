@@ -6,7 +6,7 @@
     align-items: center;
     overflow: auto;
     padding-top: 1em;
-    background: linear-gradient(135deg, #303513, #10492a);
+    background: linear-gradient(135deg, #282b28, #3b403a);
 }
 
 .links {
@@ -23,6 +23,13 @@
     padding: 0.4rem;
     width: 70%;
     max-width: 500px;
+}
+
+.input {
+    border: 1px solid var(--color-border);
+    border-radius: 0.4rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
 }
 
 form {

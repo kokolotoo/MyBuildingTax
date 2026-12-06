@@ -1,5 +1,5 @@
 .about_container {
-    background: linear-gradient(135deg, #1d2b64 0%, #b38149d0 100%);
+    background: linear-gradient(135deg, #51483d 0%, #75644e 100%);
     color: white;
     min-height: 100vh;
     padding: 6em 1em;
@@ -39,14 +39,14 @@
     padding: 0.6em;
     border-radius: 0.3em;
     margin-top: 2em;
-    background-color: rgba(26, 86, 97, 0.952);
+    background-color: rgba(79, 104, 77, 0.95);
     color: azure;
 }
 
 
 
 .rejectButton {
-    background-color: rgb(83, 15, 15);
+    background-color: #8f6557;
     padding: 0.6em;
     border-radius: 0.3em;
     margin-top: 2em;
@@ -65,7 +65,7 @@
 }
 
 .deleteOldButton{
-    background-color: red;
+    background-color: #a77966;
     margin-top: 3em;
     color: aliceblue;
     padding: 0.4em;
@@ -73,7 +73,7 @@
 }
 
 .deleteSelfButton{
-    background-color: rgb(107, 0, 18);
+    background-color: #855d55;
     margin-top: 3em;
     color: bisque;
     padding: 0.6em;

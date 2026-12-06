@@ -20,7 +20,7 @@
     content: "";
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(49, 37, 27, 0.68);
     /* По-тъмен фон */
     z-index: 1;
 }
@@ -65,7 +65,7 @@
 }
 
 .bg_box p span {
-    color: #ffd700;
+    color: #edc67e;
     font-style: italic;
 }
 
@@ -117,7 +117,7 @@
 /* Статус */
 .paid,
 .paid:visited {
-    color: #79f779;
+    color: #a7bc92;
     /* Ярко зелено */
     text-decoration: none;
     font-size: 0.95rem;
@@ -126,7 +126,7 @@
 }
 
 .unpaid {
-    color: #ff6b6b;
+    color: #d59b88;
     /* Ярко червено */
     font-size: 0.95rem;
     font-weight: 700;

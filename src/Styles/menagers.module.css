@@ -2,7 +2,7 @@
  * ГЛАВЕН КОНТЕЙНЕР и ОБЩ СТИЛ
  */
 .container {
-    background: linear-gradient(135deg, #0a192f, #132a47);
+    background: linear-gradient(135deg, #46433d, #52564d);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -22,7 +22,7 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     padding: 1rem;
     margin-bottom: 1.5rem;
     width: 98%;
@@ -43,7 +43,7 @@ table {
 }
 
 th {
-    background-color: #007bff;
+    background-color: #64776a;
     color: white;
     padding: 0.6rem 0.3em;
     font-weight: 700;
@@ -65,16 +65,30 @@ td {
 }
 
 .data_card table tbody tr:hover {
-    background-color: rgba(0, 123, 255, 0.2);
+    background-color: rgba(180, 154, 112, 0.16);
 }
 
 /* Ant Design Input в таблицата */
-.data_card input {
+.data_card input,
+.data_card :global(.ant-input) {
     text-align: center;
     height: 30px;
     font-size: 0.9em;
-    border: 1px solid #007bff;
+    border: 1px solid #84917f !important;
     padding: 0 5px;
+    background: #363a35 !important;
+    color: #f1eee6 !important;
+    caret-color: #f1eee6;
+}
+
+.data_card :global(.ant-input::placeholder) {
+    color: #c1bbaf !important;
+    opacity: 1;
+}
+
+.data_card :global(.ant-input:focus) {
+    border-color: #a7c3a5 !important;
+    box-shadow: 0 0 0 2px rgba(167, 195, 165, 0.2) !important;
 }
 
 
@@ -98,30 +112,30 @@ td {
 }
 
 .change_menager_but {
-    background-color: #007bff;
+    background-color: var(--color-forest);
 }
 
 .change_menager_but:hover {
-    background-color: #0056b3;
+    background-color: var(--color-forest-dark);
     transform: translateY(-1px);
 }
 
 .save_change_menager_but {
-    background-color: #28a745;
+    background-color: #5b805f;
 }
 
 .save_change_menager_but:hover {
-    background-color: #218838;
+    background-color: #456b4b;
     transform: translateY(-1px);
 }
 
 .reject_but {
-    background-color: #dc3545;
+    background-color: #a77966;
     margin-left: 0;
 }
 
 .reject_but:hover {
-    background-color: #c82333;
+    background-color: #8f6557;
     transform: translateY(-1px);
 }
 
@@ -142,8 +156,8 @@ td {
     margin-top: 1rem;
     padding: 1rem;
     border-radius: 8px;
-    background: rgba(0, 123, 255, 0.1);
-    border: 1px solid #007bff;
+    background: rgba(180, 154, 112, 0.1);
+    border: 1px solid #a49170;
     display: flex;
     flex-direction: column;
     gap: 0.8rem;
@@ -161,7 +175,7 @@ td {
     letter-spacing: 0.5px;
     font-size: 1.1em;
     font-weight: 700;
-    color: #ffc107;
+    color: #d0bd9b;
 }
 
 .buttons {
@@ -177,17 +191,17 @@ td {
     text-align: center;
     margin: 1.5rem auto;
     font-size: 1.1rem;
-    border: 2px solid #28a745;
+    border: 2px solid #668457;
     border-radius: 8px;
     padding: 0.8rem;
-    background: rgba(40, 167, 69, 0.15);
+    background: rgba(102, 132, 87, 0.2);
     width: 95%;
     max-width: 400px;
     color: #ffffff;
 }
 
 .info_money b {
-    color: #79f779;
+    color: #b6d59c;
     font-weight: 700;
     font-size: 1em;
 }
@@ -206,7 +220,7 @@ footer {
 }
 
 footer h3 {
-    color: #ff6b6b;
+    color: #d59b88;
     font-family: Arial, sans-serif;
     letter-spacing: 1px;
     font-size: 1.2rem;
@@ -214,7 +228,7 @@ footer h3 {
 }
 
 footer p {
-    color: #b0c4de;
+    color: #d7d2c8;
     font-size: 0.9rem;
 }
 

@@ -59,11 +59,11 @@ const SignaturePad = ({
                 ...dataSettings, money: curMoney
             }
 
+            await updateData(newData);
+
             if (typeof setDataSettings === 'function') {
                 setDataSettings(newData);
             }
-
-            await updateData(newData);
 
             if (onSuccess) onSuccess();
 

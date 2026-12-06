@@ -8,7 +8,7 @@ import { useSuccessModal } from '@/Hooks/ModalHook';
 const ChangeData = ({ menager, person, dataSettings }) => {
     const [changeMenager, setChangeMenager] = useState(false)
     const [currPerson, setCurrPerson] = useState(menager)
-    const { successMessage, contextHolder, confirmModal } = useSuccessModal()
+    const { successMessage, contextHolder, confirmModal, alertMessage } = useSuccessModal()
 
     const abort = () => {
         setCurrPerson(menager)
@@ -32,8 +32,14 @@ const ChangeData = ({ menager, person, dataSettings }) => {
                 ...dataSettings,
                 [person]: currPerson
             };
-            await updateData(newData);
-            successMessage("Успешно променени данни!");
+            try {
+                await updateData(newData);
+                successMessage("Успешно променени данни!");
+            } catch (error) {
+                console.error("Грешка при запазване на управител:", error);
+                alertMessage("Промяната не беше запазена. Опитайте отново.");
+                return;
+            }
         } else {
             setCurrPerson(menager);
         }

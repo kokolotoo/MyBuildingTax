@@ -82,8 +82,14 @@ const Expenses = () => {
             money: Number(dataSettings.money) - Number(currentExpense.money || 0),
         };
 
+        try {
+            await updateData(newDataSettings);
+        } catch (error) {
+            console.error("Грешка при запазване на наличните пари:", error);
+            alert("Разходът не беше запазен. Опитайте отново.");
+            return;
+        }
         setDataSettings(newDataSettings);
-        await updateData(newDataSettings);
         await addNewExpense({
             ...currentExpense,
             id: new Date().toLocaleString()
