@@ -1,0 +1,156 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 2rem 1rem;
+    background: #282b28;
+    color: #f1eee6;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.backup-card {
+    width: min(100%, 720px);
+    margin: 2rem auto;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid #53564e;
+    border-radius: 14px;
+    background: #363a35;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.backup-card header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.backup-eyebrow {
+    color: #b5cfb2;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.backup-card h1 {
+    margin: 0.3rem 0;
+}
+
+.backup-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+}
+
+.backup-card section {
+    margin-top: 1rem;
+    padding: 1.1rem;
+    border: 1px solid #53564e;
+    border-radius: 10px;
+    background: #2f332f;
+}
+
+.backup-card p {
+    line-height: 1.55;
+}
+
+.backup-card button {
+    min-height: 42px;
+    margin: 0.5rem 0.5rem 0 0;
+    padding: 0.6rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: #4f7658;
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.backup-card button:hover:not(:disabled) {
+    background: #3b5e43;
+}
+
+.backup-card button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.backup-card .backup-secondary {
+    border: 1px solid #82917f;
+    background: #414840;
+}
+
+.backup-card .backup-restore {
+    background: #755044;
+}
+
+.backup-login {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.backup-login label {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.backup-login input,
+.backup-card input[type="file"] {
+    max-width: 100%;
+}
+
+.backup-login input {
+    min-height: 42px;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #62685f;
+    border-radius: 6px;
+    background: #282b28;
+    color: #f1eee6;
+    font: inherit;
+}
+
+.backup-file-input {
+    display: none;
+}
+
+.backup-warning {
+    color: #e2c7ae;
+}
+
+.backup-details {
+    margin-top: 1rem;
+}
+
+.backup-details p {
+    margin: 0.4rem 0;
+}
+
+.backup-confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    color: #d7d2c8;
+}
+
+.backup-confirmation input {
+    margin-top: 0.25rem;
+}
+
+.backup-card aside {
+    margin-top: 1.2rem;
+    color: #c1bbaf;
+    font-size: 0.9rem;
+}
+
+.backup-message {
+    color: #b5cfb2;
+}
+
+.backup-error {
+    color: #e3aa99;
+    overflow-wrap: anywhere;
+}
