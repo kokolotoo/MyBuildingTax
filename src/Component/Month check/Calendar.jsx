@@ -1,17 +1,18 @@
 import styles from '@/Pages/Mont Tax/monthTax.module.css'
+import { isApartmentChargeable } from '@/Helpers/occupancy'
 
 
 const Calendar = ({
     selectedMonth, MONTHS_BG, setSelectedMonth,
-    hasPayment, apartments, user,
+    hasPayment, apartments, user, selectedYear,
 }) => {
     return (
         <>
             {!selectedMonth && (
                 <section className={styles.monthGrid}>
-                    {MONTHS_BG.map(month => {
+                    {MONTHS_BG.map((month, monthIndex) => {
                         const unpaid = apartments
-                            .filter(ap => ap.people > 0 && !hasPayment(ap, month))
+                            .filter(ap => isApartmentChargeable(ap, selectedYear, monthIndex) && !hasPayment(ap, month))
                             .map(ap => ap.apartment);
 
 

@@ -6,6 +6,9 @@ import { base64ToFile } from "../Functions/BaseToFile64";
 import { updateData } from "../Functions/FirebaseFunctions";
 import { addApartmentPicUrl } from "../Functions/Apartmets";
 import Spinner from '../Helpers/Spinner'
+import { getSingleApartment } from "../Functions/Apartmets";
+import { MONTHS_BG } from "../Helpers/GenerateMonths";
+import { isApartmentChargeable } from "../Helpers/occupancy";
 
 
 const SignaturePad = ({
@@ -42,6 +45,11 @@ const SignaturePad = ({
         setIsLoading(true);
 
         try {
+            const apartment = await getSingleApartment(apartNumber);
+            if (!apartment) throw new Error("Данните за апартамента не са налични.");
+            if (!isApartmentChargeable(apartment, year, MONTHS_BG.indexOf(monthName))) {
+                throw new Error("За този месец няма начислена такса за апартамента.");
+            }
             const dataURL = sigCanvas.current.getCanvas().toDataURL("image/png");
 
             const fileName = `${year}_${monthName}_${apartNumber}.png`;
@@ -71,7 +79,7 @@ const SignaturePad = ({
             winSound.play();
         } catch (error) {
             console.error("Грешка при запазване на подписа:", error);
-            alert("Възникна грешка при запазване. Моля, опитайте отново.");
+            alert(error.message || "Възникна грешка при запазване. Моля, опитайте отново.");
 
         } finally {
             setIsLoading(false);

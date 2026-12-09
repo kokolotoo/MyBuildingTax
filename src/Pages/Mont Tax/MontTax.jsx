@@ -75,6 +75,7 @@ const MontTax = () => {
                 hasPayment={hasPayment}
                 apartments={apartments}
                 user={user}
+                selectedYear={choisentYear}
             />
 
             <CurrentMonth

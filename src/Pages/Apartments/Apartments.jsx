@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { useAuthGuard } from '@/Hooks/useAuthGuard';
 import styles from "./apartment.module.css";
 import { getAllApartments, editApartment } from "../../Functions/Apartmets";
-// 🚀 Импортираме новите функции от файла за триене
-import { deleteApartmentFilesFromSupabase, clearApartmentYearDataInFirestore } from "../../Functions/DeleteOldData";
 import Spinner from "@/Helpers/Spinner";
 import { useSuccessModal } from "@/Hooks/ModalHook";
 import { checkForRegister } from "@/Functions/FirebaseFunctions";
@@ -62,29 +60,26 @@ const Apartments = () => {
     const saveEdit = async () => {
         if (!canEdit) return;
 
+        if (String(peopleValue).trim() === '' || !Number.isInteger(Number(peopleValue)) || Number(peopleValue) < 0) {
+            alert("Броят на жителите трябва да е цяло неотрицателно число.");
+            return;
+        }
         const ok = await confirmModal("Потвърдете промените");
         if (!ok) return cancelEdit();
 
         const newPeopleCount = Number(peopleValue);
-        const currentApartment = dataApartments.find(a => a.id === editing);
-
-        // 🛑 АКО ХОРАТА СА 0: Изтриваме снимките от Supabase и чистим Firestore полето 'year' чрез импортираните функции
-        if (newPeopleCount === 0 && currentApartment?.year && currentApartment.year.length > 0) {
-            try {
-                await deleteApartmentFilesFromSupabase(currentApartment.year);
-                await clearApartmentYearDataInFirestore(editing);
-            } catch (error) {
-                console.error("Грешка при изчистване на снимките за неактивен апартамент:", error);
-            }
+        try {
+            await editApartment(editing, {
+                owner: ownerValue,
+                people: newPeopleCount,
+                phone: ownerPhone,
+                pets: pets
+            });
+        } catch (error) {
+            console.error("Грешка при запис на апартамента:", error);
+            alert(error.message || "Промените не бяха записани.");
+            return;
         }
-
-        // Стандартен запис/редакция на данните
-        await editApartment(editing, {
-            owner: ownerValue,
-            people: newPeopleCount,
-            phone: ownerPhone,
-            pets: pets
-        });
 
         // Презареждаме актуалните данни
         await loadApartmentsData();

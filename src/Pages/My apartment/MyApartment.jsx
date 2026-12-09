@@ -7,6 +7,7 @@ import Spinner from '../../Helpers/Spinner'
 import { useCalculateMonthTax } from '@/Hooks/CalculateMothTax'
 import SelectYear from '@/Component/Month check/SelectYear'
 import { getGameDiscount } from '@/Functions/GameFunctions'
+import { isApartmentChargeable } from '@/Helpers/occupancy'
 
 const MyApartment = () => {
 
@@ -48,17 +49,18 @@ const MyApartment = () => {
 
   const renderMonthPayment = (month) => {
 
-    if (!Array.isArray(dataApartment?.year)) {
-      return <span className={styles.unpaid}>❌ Грешка: Няма данни за плащания</span>
-    }
-
-    const paymentUrl = dataApartment.year.find(url =>
+    const records = dataApartment?.year;
+    const paymentUrl = Array.isArray(records) && records.find(url =>
       typeof url === 'string' &&
       url.includes(`${choiceYear}_${month}_${dataApartment.apartment}`)
     )
 
     if (paymentUrl) {
       return <a href={paymentUrl} target="_blank" rel="noreferrer" className={styles.paid}>✔ Платено</a>
+    } else if (!isApartmentChargeable(dataApartment, choiceYear, MONTHS_BG.indexOf(month))) {
+      return <span>Без начислена такса</span>
+    } else if (!Array.isArray(records)) {
+      return <span className={styles.unpaid}>❌ Грешка: Няма данни за плащания</span>
     } else {
       return <span className={styles.unpaid}>❌ Неплатено</span>
     }

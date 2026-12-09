@@ -1,5 +1,6 @@
-import { doc, setDoc, getDocs, getDoc, collection, updateDoc } from "firebase/firestore"
+import { doc, getDocs, getDoc, collection, updateDoc, runTransaction } from "firebase/firestore"
 import { db } from "../Config/Firebase_Config"
+import { getOccupancyStartUpdate } from "../Helpers/occupancy"
 const winSound = new Audio('/deleteOldFile.mp3')
 
 
@@ -49,26 +50,21 @@ export const getAllApartments = async () => {
 
 //Ъпдейтва инфото за конкретен апартамент
 export const editApartment = async (apartmentId, updatedFields) => {
-    try {
-        const apartmentRef = doc(db, "Apartments", apartmentId);
-
-        const snapshot = await getDoc(apartmentRef);
-
-        if (!snapshot.exists()) {
-            console.log("❌ Апартаментът не съществува!");
-            return;
-        }
-
-        const currentData = snapshot.data();
-        const newData = { ...currentData, ...updatedFields };
-
-        await setDoc(apartmentRef, newData, { merge: true });
-
-        console.log("✔ Успешно обновен апартамент:", apartmentId);
-        winSound.play();
-    } catch (err) {
-        console.error("❌ Грешка при обновяване:", err);
+    const people = Number(updatedFields.people);
+    if (!Number.isInteger(people) || people < 0) {
+        throw new Error("Броят на жителите трябва да е цяло неотрицателно число.");
     }
+    const apartmentRef = doc(db, "Apartments", apartmentId);
+    await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(apartmentRef);
+        if (!snapshot.exists()) throw new Error("Апартаментът не съществува.");
+        transaction.update(apartmentRef, {
+            ...updatedFields,
+            people,
+            ...getOccupancyStartUpdate(snapshot.data(), people),
+        });
+    });
+    winSound.play().catch(error => console.warn("Неуспешно възпроизвеждане на звук:", error));
 };
 
 

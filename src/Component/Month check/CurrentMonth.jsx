@@ -3,6 +3,7 @@ import styles from '@/Pages/Mont Tax/monthTax.module.css'
 import PrintExpenses from './PrintExpenses'
 import { MONTHS_BG } from '@/Helpers/GenerateMonths'
 import { getGameDiscount } from '@/Functions/GameFunctions'
+import { isApartmentChargeable } from '@/Helpers/occupancy'
 
 const CurrentMonth = ({
     selectedMonth, signatureFor, setSelectedMonth,
@@ -50,11 +51,12 @@ const CurrentMonth = ({
                         <tbody>
                             {apartments.map(apt => {
                                 const paid = hasPayment(apt, selectedMonth);
-                                const baseTax = monthTax(apt.apartment, apt.people, apt.pets);
                                 const monthIndex = MONTHS_BG.indexOf(selectedMonth);
-                                const discount = getGameDiscount(apt, selectedYear, monthIndex);
+                                const chargeable = isApartmentChargeable(apt, selectedYear, monthIndex);
+                                const baseTax = chargeable ? monthTax(apt.apartment, apt.people, apt.pets) : 0;
+                                const discount = chargeable ? getGameDiscount(apt, selectedYear, monthIndex) : 0;
                                 const tax = Math.max(0, Number((baseTax - discount).toFixed(2)));
-                                const signatureMark = paid || (!apt.owner?.trim() && tax === 0);
+                                const signatureMark = paid || !chargeable || (!apt.owner?.trim() && tax === 0);
                                 return (
                                     <tr key={apt.id}>
                                         <td>{apt.apartment}</td>
@@ -72,13 +74,13 @@ const CurrentMonth = ({
                                         <td className={styles.statusColumn}>
                                             {paid ? (
                                                 <span className={styles.paid}>✔ </span>
-                                            ) : apt.people > 0 ? (
+                                            ) : chargeable ? (
                                                 <span className={styles.unpaid}>❌</span>
                                             ) : null}
                                         </td>
 
                                         <td className={styles.printHidden}>
-                                            {user?.cashier && (apt.people > 0 && !paid) ? (
+                                            {user?.cashier && (chargeable && !paid) ? (
                                                 <button
                                                     className={styles.payBtn}
                                                     onClick={() =>
