@@ -30,7 +30,7 @@ const GameContent = ({
             <header className={styles.header}>
                 <span className={styles.eyebrow}>МЕСЕЧНА ИГРА · {monthLabel}</span>
                 <h1>Игра на загадки</h1>
-                <p>Отговори на четирите въпроса и спечели по €0,50 отстъпка за всеки верен отговор.</p>
+                <p>Ако отговориш вярно на всички 4 въпроса, получаваш €1,00 отстъпка от таксата за този месец.</p>
             </header>
 
             {error && <p className={styles.error} role="alert">{error}</p>}

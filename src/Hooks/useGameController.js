@@ -6,6 +6,7 @@ import {
     deleteCurrentQuizAndResetScores,
     getApartmentGameData,
     getCurrentQuiz,
+    getGameDiscount,
     publishQuiz,
     submitQuizAnswers,
 } from "@/Functions/GameFunctions";
@@ -184,7 +185,7 @@ const useGameController = () => {
             hasPaidForCurrentMonth,
             hasSubmitted,
             correctCount: apartment?.gameCorrectCount,
-            discount: Number(apartment?.game?.[currentMonthKey] || 0),
+            discount: getGameDiscount(apartment, currentMonth.year, currentMonth.monthIndex),
         },
     };
 };

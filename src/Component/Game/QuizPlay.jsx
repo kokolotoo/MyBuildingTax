@@ -14,9 +14,17 @@ const QuizPlay = ({
     <section className={styles.quizCard}>
         {hasSubmitted ? (
             <div className={styles.result}>
-                <span className={styles.resultIcon} aria-hidden="true">✓</span>
-                <h2>Вече отговори на този тест</h2>
-                <p>Верни отговори: <strong>{correctCount} от 4</strong></p>
+                <span className={styles.resultIcon} aria-hidden="true">
+                    {!Number.isInteger(correctCount) || correctCount === quiz.questions.length ? "✓" : "!"}
+                </span>
+                <h2>
+                    {!Number.isInteger(correctCount)
+                        ? "Вече отговори на този тест"
+                        : correctCount === quiz.questions.length
+                            ? "Поздравления! Всички отговори са верни!"
+                            : "Има грешен отговор. Успех следващия месец!"}
+                </h2>
+                <p>Верни отговори: <strong>{Number.isInteger(correctCount) ? `${correctCount} от 4` : "няма данни"}</strong></p>
                 <p>Спечелена отстъпка: <strong>€{discount.toFixed(2)}</strong></p>
             </div>
         ) : (

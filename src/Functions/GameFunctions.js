@@ -12,16 +12,13 @@ import {
 import { db } from "../Config/Firebase_Config";
 import {
     getCurrentMonthKey,
-    getMonthKey,
     isApartmentPaidForMonth,
 } from "../Helpers/GenerateMonths";
+import { getQuizDiscount } from "../Helpers/gameDiscount";
 
 const QUIZ_DOCUMENT = doc(db, "Quiz", "current");
 
-export const getGameDiscount = (apartment, year, monthIndex) => {
-    const discount = Number(apartment?.game?.[getMonthKey(year, monthIndex)]);
-    return Number.isFinite(discount) && discount > 0 ? Math.min(discount, 2) : 0;
-};
+export { getGameDiscount } from "../Helpers/gameDiscount";
 
 const validateQuestions = (questions) => {
     if (!Array.isArray(questions) || questions.length !== 4) {
@@ -131,7 +128,7 @@ export const submitQuizAnswers = async (apartmentNumber, answers) => {
             (total, question, index) => total + (answers[index] === question.correctIndex ? 1 : 0),
             0
         );
-        const discount = correctCount * 0.5;
+        const discount = getQuizDiscount(correctCount);
 
         transaction.update(apartmentRef, {
             game: { ...(apartment.game || {}), [quiz.monthKey]: discount },

@@ -10,6 +10,7 @@
 - 🧾 **Track and record monthly fees** for each apartment
 - 📅 When a vacant apartment becomes occupied, fees start in that month; existing records without a start month retain their previous behavior.
 - 🧹 Setting residents to zero removes apartment payment files and game results. Account registration is not removed; retry saving zero residents if cleanup fails.
+- 🎯 Answer all four monthly game questions correctly to earn a €1 discount; otherwise no new discount is awarded.
 - 🏘️ **Apartment registry** – automatically checks which units are registered
 - 💰 **Admin panel** for updating tax rates and currency values
 - ☁️ **Real-time updates** using Firebase Realtime Database
