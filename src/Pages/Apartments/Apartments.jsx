@@ -64,7 +64,9 @@ const Apartments = () => {
             alert("Броят на жителите трябва да е цяло неотрицателно число.");
             return;
         }
-        const ok = await confirmModal("Потвърдете промените");
+        const ok = await confirmModal(Number(peopleValue) === 0
+            ? "При 0 жители плащанията, подписите и резултатите от играта ще бъдат изтрити. Акаунтът и регистрацията остават. Продължи?"
+            : "Потвърдете промените");
         if (!ok) return cancelEdit();
 
         const newPeopleCount = Number(peopleValue);

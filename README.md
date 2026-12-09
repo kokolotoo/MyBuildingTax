@@ -9,6 +9,7 @@
 - 🔐 **Secure login system** (Firebase Authentication)
 - 🧾 **Track and record monthly fees** for each apartment
 - 📅 When a vacant apartment becomes occupied, fees start in that month; existing records without a start month retain their previous behavior.
+- 🧹 Setting residents to zero removes apartment payment files and game results. Account registration is not removed; retry saving zero residents if cleanup fails.
 - 🏘️ **Apartment registry** – automatically checks which units are registered
 - 💰 **Admin panel** for updating tax rates and currency values
 - ☁️ **Real-time updates** using Firebase Realtime Database

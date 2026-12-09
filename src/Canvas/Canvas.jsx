@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import SignatureCanvas from "react-signature-canvas";
 import style from './canvas.module.css';
-import { uploadImg } from "../Config/SupaBase_Config";
+import { uploadImg, supabase } from "../Config/SupaBase_Config";
 import { base64ToFile } from "../Functions/BaseToFile64";
 import { updateData } from "../Functions/FirebaseFunctions";
 import { addApartmentPicUrl } from "../Functions/Apartmets";
@@ -52,13 +52,21 @@ const SignaturePad = ({
             }
             const dataURL = sigCanvas.current.getCanvas().toDataURL("image/png");
 
-            const fileName = `${year}_${monthName}_${apartNumber}.png`;
+            const fileName = `${year}_${monthName}_${apartNumber}_${Date.now()}_${Math.random().toString(36).slice(2)}.png`;
 
             const file = base64ToFile(dataURL, fileName);
 
             const uploadedUrl = await uploadImg(file, fileName);
-
-            await addApartmentPicUrl(apartmentId, uploadedUrl);
+            if (!uploadedUrl) throw new Error("Подписът не беше качен.");
+            try {
+                await addApartmentPicUrl(apartmentId, uploadedUrl, year, monthName, apartment.vacancyVersion ?? null);
+            } catch (error) {
+                const { error: cleanupError } = await supabase.storage.from('signatures').remove([fileName]);
+                if (cleanupError) {
+                    throw new Error(`${error.message} Каченият подпис не беше изтрит: ${cleanupError.message}`);
+                }
+                throw error;
+            }
 
             const curMoney = isFree ? Number(dataSettings.money) : Number(dataSettings.money) + Number(money);
 

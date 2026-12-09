@@ -120,6 +120,9 @@ export const submitQuizAnswers = async (apartmentNumber, answers) => {
         }
 
         const apartment = apartmentSnapshot.data();
+        if (Number(apartment.people) <= 0 || apartment.vacancyCleanup) {
+            throw new Error("Апартаментът е свободен или се почиства и не може да участва в играта.");
+        }
         if (apartment.gameQuizId === quiz.quizId) {
             throw new Error("Вече си отговорил на този тест.");
         }
