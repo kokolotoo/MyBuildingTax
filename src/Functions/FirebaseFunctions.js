@@ -1,5 +1,5 @@
 import { ref, get, set, remove } from "firebase/database";
-import { doc, getDoc, setDoc, addDoc, collection, getDocs } from "firebase/firestore";
+import { doc, getDoc, updateDoc, addDoc, collection, getDocs } from "firebase/firestore";
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { app, auth, googleProvider, db, realtimeDB } from "../Config/Firebase_Config";
 import { getAuth, deleteUser } from "firebase/auth";
@@ -243,7 +243,8 @@ const compareIsCashier = (loginUser, cashier) => {
 export const updateData = async (data) => {
     try {
         const productRef = doc(db, "DataTax", 'settings');
-        await setDoc(productRef, data);
+        const { annualIncome: _annualIncome, ...otherSettings } = data;
+        await updateDoc(productRef, otherSettings);
     } catch (err) {
         console.error(err);
         throw err;

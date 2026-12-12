@@ -1,8 +1,27 @@
 import { supabase } from "../Config/SupaBase_Config";
-import { doc, getDocs, collection, updateDoc, deleteDoc } from "firebase/firestore"
+import { doc, getDocs, collection, updateDoc, deleteDoc, runTransaction } from "firebase/firestore"
 import { db } from "../Config/Firebase_Config"
 const winSound = new Audio('/deleteOldFile.mp3')
-const errorAudio = new Audio('/error.mp3')
+
+export const deleteOldAnnualIncome = async (cutoffYear) => {
+    const settingsRef = doc(db, "DataTax", "settings");
+    return runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(settingsRef);
+        if (!snapshot.exists()) throw new Error("Настройките на входа не са намерени.");
+        const annualIncome = snapshot.data().annualIncome;
+        if (annualIncome == null) return;
+        if (typeof annualIncome !== "object" || Array.isArray(annualIncome)) {
+            throw new Error("Годишните приходи съдържат невалидни данни.");
+        }
+        const remaining = {};
+        let removed = false;
+        Object.entries(annualIncome).forEach(([year, amount]) => {
+            if (/^\d{4}$/.test(year) && Number(year) <= cutoffYear) removed = true;
+            else remaining[year] = amount;
+        });
+        if (removed) transaction.update(settingsRef, { annualIncome: remaining });
+    });
+};
 
 
 // 1. Изтриване на файлове от преди 2 години (Supabase Storage)
@@ -19,8 +38,7 @@ export const deleteOldFiles = async () => {
             .list('', { limit: 10000 }); // Увеличен лимит за по-голяма сигурност
 
         if (error) {
-            console.error('Грешка при извличане на файлове:', error.message);
-            return;
+            throw error;
         }
 
         const oldFiles = files
@@ -38,15 +56,14 @@ export const deleteOldFiles = async () => {
             .remove(oldFiles);
 
         if (deleteError) {
-            console.error('Грешка при изтриване на старите файлове:', deleteError.message);
-            return;
+            throw deleteError;
         }
 
         console.log(`✅ Изтрити ${oldFiles.length} файла от Supabase Storage за ${oldYear} г.`);
         
     } catch (err) {
         console.error('❌ Неочаквана грешка при deleteOldFiles:', err);
-        errorAudio.play()
+        throw err;
     }
 };
 
@@ -77,10 +94,7 @@ export const deleteOldUrlsFromFirestore = async () => {
             if (updatedYear.length !== originalLength) {
                 totalRemoved += (originalLength - updatedYear.length);
 
-                const updatePromise = updateDoc(doc(db, "Apartments", aptDoc.id), { year: updatedYear })
-                    .catch((error) => {
-                        console.error(`Грешка при обновяване на ${aptDoc.id}:`, error);
-                    });
+                const updatePromise = updateDoc(doc(db, "Apartments", aptDoc.id), { year: updatedYear });
 
                 updatePromises.push(updatePromise);
             }
@@ -92,7 +106,7 @@ export const deleteOldUrlsFromFirestore = async () => {
         console.log(`✅ Финализирано премахването на ${totalRemoved} URL-а от Firestore за ${oldYear} г.`);
     } catch (err) {
         console.error("❌ Грешка при изтриване на стари URL-и:", err);
-        errorAudio.play()
+        throw err;
     }
 };
 
@@ -128,10 +142,7 @@ export const deleteOldExpenses = async () => {
             // Проверка за изтриване на разходи от targetYear (2023) И по-стари
             if (year <= targetYear) {
                 deletedCount++;
-                const deletePromise = deleteDoc(doc(db, "Expenses", docSnap.id))
-                    .catch((error) => {
-                        console.error(`Грешка при изтриване на разход ${docSnap.id}:`, error);
-                    });
+                const deletePromise = deleteDoc(doc(db, "Expenses", docSnap.id));
                 deletePromises.push(deletePromise);
             }
         }
@@ -142,6 +153,7 @@ export const deleteOldExpenses = async () => {
         console.log(`✅ Изтрити стари разходи: ${deletedCount} за ${targetYear} г. и по-рано.`);
     } catch (err) {
         console.error("❌ Грешка при триене на разходи:", err);
+        throw err;
     }
 };
 

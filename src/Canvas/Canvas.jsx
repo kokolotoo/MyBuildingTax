@@ -3,7 +3,6 @@ import SignatureCanvas from "react-signature-canvas";
 import style from './canvas.module.css';
 import { uploadImg, supabase } from "../Config/SupaBase_Config";
 import { base64ToFile } from "../Functions/BaseToFile64";
-import { updateData } from "../Functions/FirebaseFunctions";
 import { addApartmentPicUrl } from "../Functions/Apartmets";
 import Spinner from '../Helpers/Spinner'
 import { getSingleApartment } from "../Functions/Apartmets";
@@ -14,7 +13,7 @@ import { isApartmentChargeable } from "../Helpers/occupancy";
 const SignaturePad = ({
     apartNumber, monthName, year,
     onClose, apartmentId, money,
-    dataSettings, setDataSettings, user,
+    setDataSettings, user,
     onSuccess
 }) => {
     const winSound = new Audio('/deleteOldFile.mp3')
@@ -58,8 +57,12 @@ const SignaturePad = ({
 
             const uploadedUrl = await uploadImg(file, fileName);
             if (!uploadedUrl) throw new Error("Подписът не беше качен.");
+            let newData;
             try {
-                await addApartmentPicUrl(apartmentId, uploadedUrl, year, monthName, apartment.vacancyVersion ?? null);
+                newData = await addApartmentPicUrl(
+                    apartmentId, uploadedUrl, year, monthName, apartment.vacancyVersion ?? null,
+                    Number(money), isFree, user.user
+                );
             } catch (error) {
                 const { error: cleanupError } = await supabase.storage.from('signatures').remove([fileName]);
                 if (cleanupError) {
@@ -67,19 +70,7 @@ const SignaturePad = ({
                 }
                 throw error;
             }
-
-            const curMoney = isFree ? Number(dataSettings.money) : Number(dataSettings.money) + Number(money);
-
-
-            const newData = {
-                ...dataSettings, money: curMoney
-            }
-
-            await updateData(newData);
-
-            if (typeof setDataSettings === 'function') {
-                setDataSettings(newData);
-            }
+            if (typeof setDataSettings === 'function') setDataSettings(newData);
 
             if (onSuccess) onSuccess();
 

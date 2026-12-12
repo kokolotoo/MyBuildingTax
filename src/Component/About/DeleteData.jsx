@@ -1,6 +1,6 @@
 import styles from '@/Pages/About/about.module.css'
 import Spinner from '@/Helpers/Spinner'
-import { deleteOldFiles, deleteOldUrlsFromFirestore, deleteOldExpenses } from '@/Functions/DeleteOldData';
+import { deleteOldFiles, deleteOldUrlsFromFirestore, deleteOldExpenses, deleteOldAnnualIncome } from '@/Functions/DeleteOldData';
 import { useSuccessModal } from '@/Hooks/ModalHook';
 
 
@@ -8,7 +8,8 @@ const DeleteData = ({ user, isEditing, isLoading, setIsLoading }) => {
     const { confirmModal, contextHolder, successMessage } = useSuccessModal()
 
     const handleDeleteOldData = async () => {
-        if (!await confirmModal(`Сигурни ли сте, че искате да изтриете всички стари данни (от ${new Date().getFullYear() - 2} г. и по-рано)?`)) {
+        const cutoffYear = new Date().getFullYear() - 2;
+        if (!await confirmModal(`Сигурни ли сте, че искате да изтриете старите данни и годишните приходи от ${cutoffYear} г. и по-рано?`)) {
             return;
         }
 
@@ -17,9 +18,10 @@ const DeleteData = ({ user, isEditing, isLoading, setIsLoading }) => {
             await deleteOldFiles();
             await deleteOldUrlsFromFirestore();
             await deleteOldExpenses();
+            await deleteOldAnnualIncome(cutoffYear);
             successMessage('Изтриването на стари данни приключи успешно!');
         } catch (error) {
-            alert(`Възникна грешка при изтриването: ${error.message}`);
+            alert(`Почистването прекъсна и някои данни може вече да са изтрити: ${error.message}`);
         } finally {
             setIsLoading(false);
         }

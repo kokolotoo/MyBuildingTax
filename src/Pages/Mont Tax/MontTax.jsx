@@ -105,7 +105,6 @@ const MontTax = () => {
                             onClose={() => setSignatureFor(null)}
                             onSuccess={successPay}
                             money={signatureFor.money}
-                            dataSettings={dataSettings} // ⬅️ Вече гарантирано наличен
                             setDataSettings={setDataSettings} // ⬅️ Вече гарантирано наличен
                         />
 
