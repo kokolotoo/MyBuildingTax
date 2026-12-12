@@ -8,6 +8,14 @@ import DeleteAccount from '@/Component/About/DeleteAccount';
 import DeleteData from '@/Component/About/DeleteData';
 import EditAboutButtons from '../../Component/About/EditAboutButtons';
 
+const HELP_TOPICS = [
+    { title: 'Моят апартамент', text: 'Тук виждаш данните за апартамента, текущата такса и плащанията по месеци. Натисни „Платено“, за да видиш подписа или снимката.' },
+    { title: 'Месечно отчитане', text: 'Избери година, за да видиш кои апартаменти не са платили по месеци. Касиерът може да отвори месец и да отчете плащане.' },
+    { title: 'Разходи', text: 'Тук можеш да видиш наличността и записаните разходи по месеци. Касиерът добавя новите разходи.' },
+    { title: 'Игра', text: 'В месечната игра имаш един опит. При четири верни отговора печелиш отстъпка от €1 за текущия месец.' },
+    { title: 'Дискусии', text: 'Създавай теми, чети публикациите на съседите и оставяй коментари.' },
+    { title: 'Контакти', text: 'Данните за касиера и домоуправителя се намират в раздел „Управление“.' },
+];
 
 const About = () => {
 
@@ -75,6 +83,16 @@ const About = () => {
                 setText={setText}
                 text={text}
             />
+
+            <section className={styles.helpSection}>
+                <h3>Как се използва приложението</h3>
+                {HELP_TOPICS.map(topic => (
+                    <details key={topic.title} className={styles.helpItem}>
+                        <summary>{topic.title}</summary>
+                        <p>{topic.text}</p>
+                    </details>
+                ))}
+            </section>
 
             <DeleteData
                 user={user}

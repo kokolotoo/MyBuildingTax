@@ -35,6 +35,36 @@
     letter-spacing: 1px;
 }
 
+.helpSection {
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    margin-top: 2em;
+    padding: 1em;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    text-align: left;
+}
+
+.helpSection h3 {
+    margin: 0 0 0.5em;
+}
+
+.helpItem {
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.helpItem summary {
+    cursor: pointer;
+    padding: 0.85em 0;
+    font-weight: bold;
+}
+
+.helpItem p {
+    margin: 0 0 1em;
+    line-height: 1.5;
+}
+
 .corection {
     padding: 0.6em;
     border-radius: 0.3em;
