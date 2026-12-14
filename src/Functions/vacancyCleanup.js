@@ -34,6 +34,7 @@ export async function finishVacancyCleanup(apartmentRef, pending) {
             year: [], game: deleteField(), gameQuizId: deleteField(),
             gameAnswers: deleteField(), gameCorrectCount: deleteField(),
             gameSubmittedAt: deleteField(), occupancyStart: deleteField(),
+            avatarColor: 'green',
             vacancyCleanup: deleteField(),
         });
     });
