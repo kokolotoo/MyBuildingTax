@@ -1,5 +1,5 @@
 // DataContext.jsx
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useRef, useCallback } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../Config/Firebase_Config";
 import { getTaxData, getApartmentByUserId } from "../Functions/FirebaseFunctions";
@@ -9,12 +9,19 @@ const DataContext = createContext({});
 
 export const DataProvider = ({ children }) => {
     const [login, setLogin] = useState(false);
-    const [user, setUser] = useState(null);
+    const [user, setUserState] = useState(null);
+    const userRef = useRef(null);
+    const setUser = useCallback((value) => {
+        userRef.current = value;
+        setUserState(value);
+    }, []);
     const [dataSettings, setDataSettings] = useState(null);
     const [isReady, setIsReady] = useState(false);
 
     useEffect(() => {
+        let generation = 0;
         const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+            const currentGeneration = ++generation;
             if (!firebaseUser) {
                 sessionStorage.removeItem("loginUser");
                 localStorage.removeItem("loginUser");
@@ -31,9 +38,12 @@ export const DataProvider = ({ children }) => {
                     getTaxData(),
                 ]);
 
+                if (currentGeneration !== generation) return;
                 if (!apartment || !settings) {
-                    setUser(null);
-                    setLogin(false);
+                    if (userRef.current?.uid !== firebaseUser.uid) {
+                        setUser(null);
+                        setLogin(false);
+                    }
                     setDataSettings(settings || {});
                     setIsReady(true);
                     return;
@@ -50,17 +60,21 @@ export const DataProvider = ({ children }) => {
                 setLogin(true);
                 setDataSettings(settings);
             } catch (err) {
+                if (currentGeneration !== generation) return;
                 console.error("Грешка при инициализация на потребителя:", err);
                 setUser(null);
                 setLogin(false);
                 setDataSettings({});
             } finally {
-                setIsReady(true);
+                if (currentGeneration === generation) setIsReady(true);
             }
         });
 
-        return () => unsubscribe();
-    }, []);
+        return () => {
+            generation++;
+            unsubscribe();
+        };
+    }, [setUser]);
 
  
     if (!isReady) {

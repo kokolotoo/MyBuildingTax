@@ -36,7 +36,7 @@ const DeleteAccount = (props) => {
         } catch (error) {
             setIsLoading(false);
 
-            if (error.message.includes('requires-recent-login')) {
+            if (error.code === 'auth/requires-recent-login') {
                 alertMessage("⚠️ ЗАДЪЛЖИТЕЛНО: За да завършите изтриването, моля, **влезте отново** (logout/login) и опитайте отново веднага след това. Това е мярка за сигурност.");
             } else {
                 alert(`Възникна грешка при изтриването: ${error.message}`);

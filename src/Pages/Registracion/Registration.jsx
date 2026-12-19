@@ -1,16 +1,17 @@
 import { useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-//import useRegistration from '../../hooks/useRegistration';
+import { Link } from 'react-router-dom';
 import styles from './reg.module.css'
 import { EyeInvisibleOutlined, EyeTwoTone, UserOutlined } from '@ant-design/icons';
-import { Input, Space, Modal } from 'antd';
-import { sumbmit } from '@/Functions/FirebaseFunctions';
+import { FcGoogle } from 'react-icons/fc';
+import { Input, Select, Space } from 'antd';
+import { sumbmit, signInWithGoogle } from '@/Functions/FirebaseFunctions';
 import DataContext from '@/Context/DataContext';
 import { useSuccessModal } from '@/Hooks/ModalHook';
 
 
 const Registration = () => {
     const [passwordVisible, setPasswordVisible] = useState(false);
+    const [busy, setBusy] = useState(false);
     const { setUser, setLogin } = useContext(DataContext)
     const { successLogin, contextHolder } = useSuccessModal();
     const [formdata, setFormdata] = useState(
@@ -25,26 +26,36 @@ const Registration = () => {
 
     const registration = async (e) => {
         e.preventDefault()
-        const newUser = await sumbmit(formdata)
-
-        //console.log(newUser);
-
-        if (newUser) { 
-            setLogin(true)
-            setUser(newUser)
-            setFormdata({
-                mail: '',
-                password: '',
-                confirmPassword: '',
-                apartment: null
-
-            })
-            successLogin(newUser.user)
+        if (busy) return;
+        setBusy(true);
+        try {
+            const newUser = await sumbmit(formdata);
+            if (newUser) finishRegistration(newUser);
+        } finally {
+            setBusy(false);
         }
     }
 
-    
+    const finishRegistration = (newUser) => {
+        setLogin(true);
+        setUser(newUser);
+        setFormdata({ mail: '', password: '', confirmPassword: '', apartment: null });
+        successLogin(newUser.user);
+    };
 
+    const registerWithGoogle = async () => {
+        if (!Number.isInteger(formdata.apartment)) {
+            alert('Избери номер на апартамент от 1 до 24.');
+            return;
+        }
+        setBusy(true);
+        try {
+            const newUser = await signInWithGoogle(formdata.apartment);
+            if (newUser) finishRegistration(newUser);
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
         <form className={styles.container} onSubmit={registration}>
@@ -90,21 +101,24 @@ const Registration = () => {
 
             <Space direction='vertical'>
                 <label htmlFor="Apartment">Апартамент № </label>
-                <Input
-                    type='number'
-                    status='error'
-                    min={'0'}
-                    max={'24'}
-                    required
-                    value={formdata.apartment}
-                    onChange={(e) => {
-                        const number = e.target.value
-                        setFormdata({ ...formdata, apartment: Number(number) })
-                    }}
+                <Select
+                    aria-label="Избери апартамент"
+                    placeholder="Избери апартамент"
+                    value={formdata.apartment ?? undefined}
+                    onChange={(number) => setFormdata({ ...formdata, apartment: number })}
+                    options={Array.from({ length: 24 }, (_, index) => ({
+                        value: index + 1,
+                        label: `Апартамент ${index + 1}`,
+                    }))}
+                    disabled={busy}
+                    style={{ width: 220 }}
                 />
             </Space>
             <br />
-            <button type='submit' className={styles.submitBtn}>Регистрация</button>
+            <button type='submit' className={styles.submitBtn} disabled={busy}>Регистрация</button>
+            <button type='button' className={`${styles.submitBtn} ${styles.googleButton}`} onClick={registerWithGoogle} disabled={busy}>
+                <FcGoogle aria-hidden="true" size={20} /> Регистрация с Google
+            </button>
 
             <br />
             <Link to={'/login'}>Имам регистрация</Link>

@@ -1,8 +1,8 @@
-import { ref, get, set, remove } from "firebase/database";
+import { ref, get, runTransaction } from "firebase/database";
 import { doc, getDoc, updateDoc, addDoc, collection, getDocs } from "firebase/firestore";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "firebase/auth";
-import { app, auth, googleProvider, db, realtimeDB } from "../Config/Firebase_Config";
-import { getAuth, deleteUser } from "firebase/auth";
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, signInWithPopup, getAdditionalUserInfo, deleteUser } from "firebase/auth";
+import { auth, googleProvider, db, realtimeDB } from "../Config/Firebase_Config";
+import { completeGoogleAccountSignIn } from "./googleAccountFlow";
 const winSound = new Audio('/deleteOldFile.mp3')
 const errorAudio = new Audio('/error.mp3')
 
@@ -22,30 +22,38 @@ export const deleteSelfAccount = async (apartmentNumber) => {
         throw new Error("Няма влязъл потребител.");
     }
 
+    const dbRef = ref(realtimeDB, `numbers/${apartmentNumber}`);
+    const snapshot = await get(dbRef);
+    if (snapshot.val()?.value !== user.uid) {
+        throw new Error("Връзката с апартамента е променена. Обнови страницата и опитай отново.");
+    }
+
+    const removal = await runTransaction(dbRef, current => {
+        if (current === null || current?.value === user.uid) return null;
+        return undefined;
+    });
+    if (!removal.committed) {
+        throw new Error("Firebase не потвърди изтриването на регистрацията. Обнови страницата и опитай отново.");
+    }
+
     try {
-        // 1. ИЗТРИВАНЕ НА REALTIME DB ПЪРВО (Изисква активен токен!)
-        const dbRef = ref(realtimeDB, `numbers/${apartmentNumber}`);
-        await remove(dbRef);
-        console.log(`✅ Успешно изтрита регистрация за ап. ${apartmentNumber} от Realtime DB.`);
-
         await deleteUser(user);
-        console.log(`✅ Успешно изтрит акаунт с UID: ${user.uid}`);
-        sessionStorage.removeItem('loginUser')
-        localStorage.removeItem('loginUser')
-        winSound.play();
     } catch (error) {
-       
-        if (error.code === 'auth/requires-recent-login') {
-            errorAudio.play()
-            throw new Error("auth/requires-recent-login");
+        try {
+            await get(dbRef);
+            const restored = await runTransaction(dbRef, current => {
+                if (current === null) return { value: user.uid };
+                return current?.value === user.uid ? current : undefined;
+            });
+            if (!restored.committed) throw new Error("Номерът вече е зает.");
+        } catch (restoreError) {
+            throw new Error(`Акаунтът не беше изтрит (${error.message}), а връзката с апартамента не можа да бъде възстановена (${restoreError.message}). Свържи се с касиера.`);
         }
-
-        if (error.message.includes('Permission denied')) {
-            throw new Error("PERMISSION_DENIED: Проверете правилата на Realtime DB.");
-        }
-
         throw error;
     }
+    sessionStorage.removeItem('loginUser');
+    localStorage.removeItem('loginUser');
+    winSound.play();
 };
 
 
@@ -95,6 +103,47 @@ export const signIn = async (email, password, checkBox) => {
     }
 };
 
+export const signInWithGoogle = async (apartmentNumber = null, remember = false) => {
+    try {
+        const credential = await signInWithPopup(auth, googleProvider);
+        const user = credential.user;
+        const number = await completeGoogleAccountSignIn({
+            user,
+            isNewUser: getAdditionalUserInfo(credential)?.isNewUser === true,
+            apartmentNumber,
+        }, {
+            currentUid: () => auth.currentUser?.uid,
+            getNumbers: async () => (await get(ref(realtimeDB, 'numbers'))).val(),
+            deleteUser,
+            signOut: () => signOut(auth),
+            apartmentExists: async number => (await getDoc(doc(db, 'Apartments', `apart${number}`))).exists(),
+            settingsExist: async () => (await getDoc(doc(db, 'DataTax', 'settings'))).exists(),
+            claimApartment: async (number, uid) => {
+                const result = await runTransaction(ref(realtimeDB, `numbers/${number}`), current =>
+                    current === null ? { value: uid } : undefined
+                );
+                return result.committed;
+            },
+        });
+
+        const settings = await getTaxData();
+        if (!settings?.cashier || !settings?.houseMenager) {
+            throw new Error("Акаунтът е свързан с апартамент, но настройките на профила не се заредиха. Опитай отново.");
+        }
+        const profile = {
+            user: number,
+            cashier: compareIsCashier(number, settings.cashier.apartment),
+            housMenager: compareIsCashier(number, settings.houseMenager.apartment),
+            uid: user.uid,
+        };
+        (remember ? localStorage : sessionStorage).setItem('loginUser', JSON.stringify(profile));
+        return profile;
+    } catch (error) {
+        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') return;
+        console.error("Грешка при вход с Google:", error);
+        alert(error.message || "Входът с Google не беше успешен.");
+    }
+};
 
 export const exit = async () => {
     await signOut(auth);
@@ -156,8 +205,13 @@ export const sumbmit = async (formdata) => {
         alert("⚠️ Паролите не съвпадат!");
         return;
     }
+    if (!Number.isInteger(formdata.apartment) || formdata.apartment < 1 || formdata.apartment > 24) {
+        alert("Избери номер на апартамент от 1 до 24.");
+        return;
+    }
     let registeredUser = null;
     let apartmentSaved = false;
+    let claimAttempted = false;
 
     try {
         registeredUser = await registerUser(formdata.mail, formdata.password);
@@ -165,8 +219,7 @@ export const sumbmit = async (formdata) => {
 
         const isApartmentRegister = await checkApartment(formdata.apartment);
         if (isApartmentRegister) {
-            await deleteUser(registeredUser);
-            return;
+            throw new Error(`Апартамент ${formdata.apartment} вече има регистрация.`);
         }
 
         const data = await getTaxData();
@@ -174,7 +227,14 @@ export const sumbmit = async (formdata) => {
             throw new Error("Не успяхме да заредим настройките за регистрацията.");
         }
 
-        await saveApartment(formdata.apartment, registeredUser.uid);
+        const apartment = await getDoc(doc(db, 'Apartments', `apart${formdata.apartment}`));
+        if (!apartment.exists()) throw new Error(`Не са намерени данни за апартамент ${formdata.apartment}.`);
+        claimAttempted = true;
+        const saved = await saveApartment(formdata.apartment, registeredUser.uid);
+        if (!saved) {
+            claimAttempted = false;
+            throw new Error(`Апартамент ${formdata.apartment} вече има регистрация.`);
+        }
         apartmentSaved = true;
 
         const isCashier = data.cashier.apartment == formdata.apartment;
@@ -188,12 +248,20 @@ export const sumbmit = async (formdata) => {
         };
 
     } catch (error) {
-        if (registeredUser && !apartmentSaved && auth.currentUser?.uid === registeredUser.uid) {
+        if (registeredUser && !apartmentSaved && !claimAttempted && auth.currentUser?.uid === registeredUser.uid) {
             try {
                 await deleteUser(registeredUser);
             } catch (cleanupError) {
                 console.error("Неуспешно почистване на новия Auth акаунт:", cleanupError);
                 alert("Акаунтът е създаден, но регистрацията на апартамента не завърши. Свържи се с касиера.");
+            }
+            if (registeredUser && !apartmentSaved && claimAttempted) {
+                alert("Не е потвърден записът на апартамента. Не изтривай акаунта автоматично; провери регистрацията и се свържи с касиера.");
+                try {
+                    await signOut(auth);
+                } catch (signOutError) {
+                    alert(`Изходът не беше успешен: ${signOutError.message}`);
+                }
             }
         }
 
@@ -291,8 +359,10 @@ export const getAllExpenses = async () => {
 //запазва номер на регистриран апартамент
 const saveApartment = async (number, userID) => {
     const numberRef = ref(realtimeDB, `numbers/${number}`);
-    await set(numberRef, { value: userID });
-    console.log('Успешна регистрация');
+    const result = await runTransaction(numberRef, current =>
+        current === null ? { value: userID } : undefined
+    );
+    return result.committed;
 };
 
 
@@ -300,9 +370,6 @@ const saveApartment = async (number, userID) => {
 //проверява дали има регистриран апартамент
 const checkApartment = async (number) => {
     const snapshot = await get(ref(realtimeDB, `numbers/${number}`));
-    if (snapshot.exists()) {
-        alert(`Апартамент : ${number}, вече има регистрация`)
-    }
     return snapshot.exists();
 };
 

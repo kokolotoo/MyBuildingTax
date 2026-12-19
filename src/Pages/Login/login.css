@@ -58,6 +58,13 @@
     background: linear-gradient(135deg, #638b68, #527b5a);
 }
 
+.loginForm .google-login-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
 .footer {
     text-align: center;
     margin-top: 1rem;
